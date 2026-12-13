@@ -23,6 +23,36 @@ Requires Node **22.23.4+** (Astro 7's minimum).
 2. Upload the **contents** of `dist/` to the web root (`public_html/` on shared hosting).
 3. Make sure the host serves `404.html` for missing pages.
 
+## Docker (nginx behind Traefik)
+
+The `Dockerfile` has two stages: Node builds the static site, then `nginxinc/nginx-unprivileged` serves `dist/` as a non-root user on **port 8080**. Traefik terminates TLS in front of it. The nginx config is `docker/nginx.conf`. It handles clean URLs, the 404 page, a one-year cache on hashed `/_astro/` files, gzip, basic security headers, real visitor IPs from `X-Forwarded-For`, and a `/healthz` endpoint for the container health check.
+
+`PUBLIC_*` values are baked in at **build** time, so pass them as build args:
+
+```sh
+docker build -t blackberry-py-site \
+  --build-arg PUBLIC_APPLY_ENDPOINT=https://… \
+  --build-arg PUBLIC_CONTACT_ENDPOINT=https://… .
+docker run --rm -p 8080:8080 blackberry-py-site   # http://localhost:8080
+```
+
+Example Traefik labels for the service. Match the network, entrypoint and cert resolver names to your Traefik setup:
+
+```yaml
+labels:
+  - traefik.enable=true
+  - traefik.docker.network=traefik
+  - traefik.http.routers.bbpy.rule=Host(`blackberry-py.dev`) || Host(`www.blackberry-py.dev`)
+  - traefik.http.routers.bbpy.entrypoints=websecure
+  - traefik.http.routers.bbpy.tls.certresolver=letsencrypt
+  - traefik.http.routers.bbpy.middlewares=bbpy-hsts
+  - traefik.http.middlewares.bbpy-hsts.headers.stsSeconds=31536000
+  - traefik.http.middlewares.bbpy-hsts.headers.stsIncludeSubdomains=true
+  - traefik.http.services.bbpy.loadbalancer.server.port=8080
+```
+
+HSTS belongs at the Traefik edge, since that's where HTTPS lives, so nginx doesn't send it.
+
 ## Project layout
 
 ```
