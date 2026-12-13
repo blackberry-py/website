@@ -1,0 +1,68 @@
+---
+import { nav } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="site-header">
+  <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <nav class="container nav" aria-label="Main">
+    <a href="/" class="nav__home" aria-label="Blackberry Py Development home">
+      <img src="/images/emblem-t.webp" alt="" width="76" height="68" />
+    </a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      <span>Menu</span>
+    </button>
+    <ul id="nav-links" class="nav__links">
+      {nav.map((item) => (
+        <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+      ))}
+      <li><a class="btn btn--gold" href="/apply">Apply</a></li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bp-bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--bp-rule); }
+  .stripe { display: flex; height: 6px; }
+  .stripe span { flex: 1; }
+  .stripe span:nth-child(1) { background: var(--bp-red); }
+  .stripe span:nth-child(2) { background: var(--bp-ink); }
+  .stripe span:nth-child(3) { background: var(--bp-green); }
+  .stripe span:nth-child(4) { background: var(--bp-gold); }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; flex-wrap: wrap; }
+  .nav__home img { width: 64px; }
+  .nav__links { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 4px 32px; flex-wrap: wrap; }
+  .nav__links a:not(.btn) { color: var(--bp-text); font-weight: 700; text-decoration: none; padding: 10px 0; display: inline-block; border-bottom: 2px solid transparent; }
+  .nav__links a:not(.btn):hover { color: var(--bp-gold); }
+  .nav__links a[aria-current='page'] { border-bottom-color: var(--bp-gold); }
+  .nav__toggle { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: transparent; color: var(--bp-text); border: 1.5px solid var(--bp-rule); border-radius: var(--bp-radius); font: 700 15px var(--bp-body); cursor: pointer; }
+
+  /* The collapsed menu only applies once JS is running, so links stay reachable without it. */
+  @media (max-width: 760px) {
+    :global(.js) .nav__toggle { display: inline-flex; }
+    :global(.js) .nav__links { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 0 16px; }
+    :global(.js) .nav__links.is-open { display: flex; }
+    :global(.js) .nav__links li { border-top: 1px solid var(--bp-rule); }
+    :global(.js) .nav__links a:not(.btn) { padding: 14px 0; width: 100%; }
+    :global(.js) .nav__links .btn { width: 100%; margin-top: 12px; }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.nav__toggle');
+  const links = document.getElementById('nav-links');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    links?.classList.toggle('is-open', open);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && links?.classList.contains('is-open')) {
+      links.classList.remove('is-open');
+      toggle?.setAttribute('aria-expanded', 'false');
+      toggle?.focus();
+    }
+  });
+</script>

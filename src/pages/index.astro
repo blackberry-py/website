@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import TierCards from '../components/TierCards.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { services } from '../data/services';
+import { audiences, steps, site } from '../data/site';
+
+const marquee = ['Sliding-scale fees', 'Backend & APIs', 'DevOps & cloud costs', 'Data & reporting', 'Zero vendor commissions', 'Documentation & training', 'Community first'];
+const promises = [
+  'We don’t make more money when you choose a more expensive platform.',
+  'We don’t have sales quotas for third-party vendors.',
+  'Any discount we secure for you goes to you.',
+];
+---
+<Base preloader>
+  <section class="container hero">
+    <div class="stack hero__text" style="--gap: 24px">
+      <Eyebrow label="Sliding-scale tech consulting" />
+      <h1>Technology for the communities that need it most.</h1>
+      <p class="lede">Blackberry Py Development is a sliding-scale technology solutions and consulting firm. We build software and systems for organizations doing essential work, match the scope and fee to your resources, and leave your team with the documentation and training to run what we build.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary btn--lg" href="/apply">Ready to get started? Apply</a>
+        <a class="btn btn--secondary btn--lg" href="/sliding-scale">See the sliding scale</a>
+      </div>
+    </div>
+    <figure class="hero__pip">
+      <p class="bubble">Hi, I’m Pip! What’s one thing you wish your website or software made easier?</p>
+      <img src="/images/pip-laptop.webp" width="420" height="420" alt="Pip, a smiling purple python in glasses and a knit cap, working at a laptop." fetchpriority="high" />
+    </figure>
+  </section>
+
+  <div class="band-gold marquee" aria-label="What we do">
+    <div class="marquee__track">
+      {[0, 1].map((copy) => (
+        <ul class="marquee__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {marquee.map((m) => <li>{m}</li>)}
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <section class="container section split" style="--align: flex-start">
+    <div class="grow stack" data-reveal>
+      <Eyebrow label="01 / Positioning" />
+      <h2>Engineering within reach.</h2>
+      <p class="lede">Groups doing essential community work often can’t pay market rates for engineering. Blackberry Py Development closes that gap by building software and systems at fees that reflect each organization’s resources.</p>
+      <p><strong style="color: var(--bp-green-text)">{site.descriptor}</strong></p>
+    </div>
+    <div class="side promise" data-reveal>
+      <span class="label">The promise</span>
+      <p class="promise__title">Your team can run what we build.</p>
+      <p class="small">We plan for documentation, training, and a clear handoff — so no one is stuck with a system only an outside consultant understands.</p>
+    </div>
+  </section>
+
+  <section class="container section section--flush-top stack" style="--gap: 32px" aria-labelledby="scale-h">
+    <div class="stack lede" style="--gap: 14px" data-reveal>
+      <Eyebrow label="02 / Sliding scale" />
+      <h2 id="scale-h">Everybody should get a piece of the Py.</h2>
+      <p>Cost shouldn’t decide who gets access to useful technology. Full-rate work funds the free and reduced-fee work.</p>
+    </div>
+    <div>
+      <TierCards />
+      <p class="small" style="margin-top: 8px"><a href="/fund">Contribute to the Community Technology Access Fund →</a></p>
+    </div>
+  </section>
+
+  <section class="band-red" aria-labelledby="advice-h">
+    <div class="container section stack" style="--gap: 28px; padding-block: 88px">
+      <Eyebrow label="03 / Independent advice" onColor />
+      <h2 id="advice-h">Independent advice. Zero commissions.</h2>
+      <p style="max-width: 760px">We don’t accept referral fees, affiliate commissions, or financial incentives from technology vendors. When we recommend a product, platform, or service, it’s because it meets your needs, fits your budget, supports your workflow, and is something your organization can realistically maintain.</p>
+      <div class="grid" style="--min: 240px">
+        {promises.map((p) => <p class="advice__promise" data-reveal>{p}</p>)}
+      </div>
+      <div class="head-row">
+        <p class="advice__close">Your needs. Your budget. Your technology.</p>
+        <a class="text-link" href="/services/technical-advising#how-we-choose">How we choose tools →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-panel" aria-labelledby="build-h">
+    <div class="container section split">
+      <div class="stack services-intro" data-reveal>
+        <Eyebrow label="04 / What we build" />
+        <h2 id="build-h">Talk about the work, not the jargon.</h2>
+        <p>Every engagement names the task, the outcome, and who will own it.</p>
+        <a class="text-link" href="/services">All services →</a>
+      </div>
+      <ul class="service-list">
+        {services.map((s) => (
+          <li data-reveal>
+            <a href={`/services/${s.slug}`}>
+              <span class="service-list__name">{s.name}</span>
+              <span class="service-list__body"><span>{s.summary}</span><span class="label service-list__tags">{s.tags} →</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container section stack" style="--gap: 24px" aria-labelledby="who-h">
+    <Eyebrow label="05 / Who we serve" />
+    <h2 id="who-h">Built for groups doing essential work.</h2>
+    <ul class="chips" role="list" style="list-style: none; padding: 0; margin: 0">
+      {audiences.map((a) => <li class="chip">{a}</li>)}
+    </ul>
+  </section>
+
+  <section class="container section section--flush-top stack" style="--gap: 32px" aria-labelledby="how-h">
+    <div class="head-row">
+      <div class="stack" style="--gap: 14px">
+        <Eyebrow label="06 / How it works" />
+        <h2 id="how-h">From application to retrospective.</h2>
+      </div>
+      <a class="text-link" href="/how-it-works">The full process →</a>
+    </div>
+    <ol class="grid steps" style="--min: 150px">
+      {steps.map((s) => (
+        <li class="rule-top stack" style="--gap: 6px" data-reveal>
+          <span class="num">{s.n}</span>
+          <strong>{s.title}</strong>
+          <span class="small muted">{s.get}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="band-panel" aria-labelledby="team-h">
+    <div class="container section stack" style="--gap: 32px">
+      <div class="head-row">
+        <div class="stack" style="--gap: 14px">
+          <Eyebrow label="07 / The team" />
+          <h2 id="team-h">People who’ve worked both sides of the access gap.</h2>
+        </div>
+        <a class="text-link" href="/about">About us →</a>
+      </div>
+      <div class="grid" style="--min: 320px">
+        <article class="card person" data-reveal>
+          <div class="person__photo" aria-hidden="true">TB</div>
+          <div class="stack" style="--gap: 6px">
+            <h3>Terry A. Brooks, Jr.</h3>
+            <span class="label" style="color: var(--bp-green-text)">Founder, Chief Social Technologist</span>
+            <p class="small">Has supported enterprise platforms and worked inside community organizations running on spreadsheets and workarounds. Leads Blackberry Py’s technical work.</p>
+          </div>
+        </article>
+        <article class="card person" data-reveal>
+          <div class="person__photo" aria-hidden="true">LH</div>
+          <div class="stack" style="--gap: 6px">
+            <h3>LaShawn Hardy</h3>
+            <span class="label" style="color: var(--bp-green-text)">VP of Engagement &amp; Operations</span>
+            <p class="small">Started in grassroots organizing with healthcare workers in Greater St. Louis. Owns each client relationship from first application to final retrospective.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-block: 72px 88px; }
+  .hero__text { flex: 1 1 520px; }
+  .hero__text h1 { max-width: 640px; }
+  .hero__pip { flex: 0 1 420px; margin: 0; display: flex; flex-direction: column; align-items: flex-end; }
+  @media (max-width: 600px) { .hero__pip { flex-basis: 100%; align-items: center; } .hero__pip img { max-width: 300px; } }
+  .bubble { max-width: 300px; margin-bottom: -8px; background: var(--bp-card); border: 1px solid var(--bp-rule); border-radius: 16px; padding: 14px 18px; font-size: 15px; line-height: 1.5; position: relative; z-index: 1; }
+
+  .marquee { overflow: hidden; padding-block: 18px; }
+  .marquee__track { display: flex; width: max-content; animation: bp-marquee 40s linear infinite; }
+  .marquee:hover .marquee__track { animation-play-state: paused; }
+  .marquee__list { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0 10px; font: 500 12px var(--bp-mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+  .marquee__list li { display: flex; align-items: center; gap: 20px; }
+  .marquee__list li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--bp-red); }
+  @keyframes bp-marquee { to { transform: translateX(-50%); } }
+
+  .advice__promise { border-top: 3px solid var(--bp-gold); padding-top: 16px; }
+  .advice__close { font-family: var(--bp-display); font-size: 24px; }
+
+  .services-intro { flex: 1 1 280px; max-width: 320px; }
+  .service-list { flex: 999 1 560px; list-style: none; margin: 0; padding: 0; min-width: 0; }
+  .service-list a { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 22px 0; border-bottom: 1px solid var(--bp-rule); color: var(--bp-text); text-decoration: none; }
+  .service-list__name { flex: 1 1 240px; font-family: var(--bp-display); font-size: 22px; line-height: 1.25; transition: color .2s; }
+  .service-list__body { flex: 2 1 320px; display: flex; flex-direction: column; gap: 4px; }
+  .service-list__tags { color: var(--bp-green-text); }
+  .service-list a:hover .service-list__name { color: var(--bp-gold); }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .person { display: flex; gap: 24px; align-items: flex-start; }
+  .person__photo { width: 112px; height: 112px; flex: none; border-radius: var(--bp-radius); background: var(--bp-panel); display: grid; place-items: center; font: 400 32px var(--bp-display); color: var(--bp-gold); }
+</style>

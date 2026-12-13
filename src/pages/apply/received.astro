@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import { site } from '../../data/site';
+
+const next = [
+  { n: '01', t: 'Review', d: 'LaShawn reads your application and flags anything we should plan for.' },
+  { n: '02', t: 'Discovery call', d: 'A free call to walk through the workflow with the people who use it.' },
+  { n: '03', t: 'Written scope', d: 'Deliverables, timeline, fee tier and ongoing costs — in writing, before any work starts.' },
+];
+---
+<Base title="Application received" noindex>
+  <section class="container section split" style="--align: center">
+    <img src="/images/pip-laptop.webp" alt="Pip, a smiling purple python in glasses and a knit cap, working at a laptop." width="340" height="340" class="pip" />
+    <div class="grow stack" style="--gap: 20px">
+      <Eyebrow label="Application received" />
+      <h1 data-thanks>Thanks. We’ve got it.</h1>
+      <p class="lede">LaShawn reviews every application and will reach out <span data-pref>by your preferred contact method</span> within {site.replyTime} with next steps. A copy of your answers is on its way to your inbox.</p>
+    </div>
+  </section>
+
+  <section class="container section section--flush-top stack" style="--gap: 24px">
+    <Eyebrow label="What happens next" />
+    <ol class="grid" style="--min: 240px; list-style: none; margin: 0; padding: 0">
+      {next.map((s) => <li class="card stack" style="--gap: 8px" data-reveal><span class="num">{s.n}</span><h2 class="next__t">{s.t}</h2><span class="muted">{s.d}</span></li>)}
+    </ol>
+    <div class="btn-row">
+      <a class="btn btn--secondary" href="/contact">Want to talk sooner? Book a free discovery call</a>
+      <a class="text-link" href="/">Back to home</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Personalize from the answers the application page stored for this session.
+  try {
+    const raw = sessionStorage.getItem('bp-apply-received');
+    if (raw) {
+      const { name, pref } = JSON.parse(raw) as { name?: string; pref?: string };
+      const first = name?.trim().split(/\s+/)[0];
+      const thanks = document.querySelector('[data-thanks]');
+      if (first && thanks) thanks.textContent = `Thanks, ${first}. We’ve got it.`;
+      const labels: Record<string, string> = { email: 'by email', phone: 'by phone', text: 'by text' };
+      const prefEl = document.querySelector('[data-pref]');
+      if (pref && labels[pref] && prefEl) prefEl.textContent = labels[pref];
+    }
+  } catch { /* storage unavailable: keep the generic copy */ }
+</script>
+
+<style>
+  .pip { flex: 0 1 340px; width: 100%; max-width: 340px; }
+  .next__t { font-size: 22px; }
+</style>

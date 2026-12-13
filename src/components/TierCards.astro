@@ -1,0 +1,38 @@
+---
+import { tiers, tierNote } from '../data/tiers';
+interface Props {
+  /** Show the "Typically for" lists (Sliding scale page). */
+  detailed?: boolean;
+}
+const { detailed = false } = Astro.props;
+---
+<div class="grid tiers" style="--min: 250px">
+  {tiers.map((t) => (
+    <article class:list={['tier', { 'tier--featured': t.featured }]} data-reveal>
+      <span class="label">{t.number} / {t.name}</span>
+      <h3 class="tier__price">{t.price}</h3>
+      <span class="tier__range">{t.range}</span>
+      <p class="small">{detailed ? t.detail : t.summary}</p>
+      {detailed && (
+        <>
+          <hr />
+          <span class="label">Typically for</span>
+          <ul>{t.typicallyFor.map((f) => <li>{f}</li>)}</ul>
+        </>
+      )}
+    </article>
+  ))}
+</div>
+<p class="small muted tiers__note">{tierNote}{!detailed && ' Large or complex engagements are scoped individually.'}</p>
+
+<style>
+  .tier { display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: var(--bp-radius); background: var(--bp-card); border: 1px solid var(--bp-rule); }
+  .tier--featured { background: var(--bp-green); border-color: var(--bp-green); color: #fff; }
+  .tier__price { font-size: 23px; }
+  .tier__range { font-weight: 700; font-size: 14px; color: var(--bp-green-text); }
+  .tier--featured .tier__range { color: #fff; }
+  .tier hr { border: 0; height: 1px; background: var(--bp-rule); margin: 6px 0; width: 100%; }
+  .tier--featured hr { background: rgba(255, 255, 255, 0.35); }
+  .tier ul { margin: 0; padding-left: 18px; font-size: 15px; }
+  .tiers__note { margin-top: 20px; max-width: 860px; }
+</style>

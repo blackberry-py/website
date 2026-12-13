@@ -1,0 +1,308 @@
+---
+import Base from '../../layouts/Base.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import { services } from '../../data/services';
+import { tiers } from '../../data/tiers';
+
+const endpoint = import.meta.env.PUBLIC_APPLY_ENDPOINT || undefined;
+const opt = (pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }));
+
+const steps = [
+  { n: 1, title: 'Your organization', pip: 'Tell us who you are and who you serve.' },
+  { n: 2, title: 'About you', pip: 'Who should we talk to?' },
+  { n: 3, title: 'How your work runs today', pip: 'Walk me through one process that slows you down. Use your own words.' },
+  { n: 4, title: 'What you need', pip: 'What would “better” look like?' },
+  { n: 5, title: 'Budget & tier', pip: 'We adjust fees to fit different budgets. There’s no wrong answer here.' },
+  { n: 6, title: 'Ownership & handoff', pip: 'Who will keep this running after we’re done?' },
+  { n: 7, title: 'Review & submit', pip: 'Check your answers. You can edit any step.' },
+];
+
+const orgTypes = opt([['grassroots', 'Grassroots / mutual aid'], ['nonprofit', 'Nonprofit'], ['fiscally_sponsored', 'Fiscally sponsored project'], ['school', 'School or education program'], ['small_business', 'Small business'], ['social_enterprise', 'Social enterprise'], ['government', 'Government / public agency'], ['other', 'Other']]);
+const staff = ['0', '1–5', '6–20', '21–50', '50+'];
+const volunteers = ['0', '1–10', '11–50', '50+'];
+const contactPrefs = opt([['email', 'Email'], ['phone', 'Phone'], ['text', 'Text']]);
+const times = opt([['weekday_mornings', 'Weekday mornings'], ['weekday_afternoons', 'Weekday afternoons'], ['evenings', 'Evenings'], ['weekends', 'Weekends']]);
+const deciders = opt([['yes', 'Yes'], ['shared', 'Shared with others'], ['no', 'No, someone else decides']]);
+const roles = opt([['frontline_staff', 'Front-line staff'], ['volunteers', 'Volunteers'], ['managers', 'Managers'], ['clients', 'Clients / community members'], ['partners', 'Partners'], ['funders', 'Funders']]);
+const frequency = opt([['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['few_times_year', 'A few times a year']]);
+const tools = opt([['paper', 'Paper forms'], ['spreadsheets', 'Spreadsheets (Excel / Google Sheets)'], ['google_workspace', 'Google Workspace'], ['microsoft_365', 'Microsoft 365'], ['airtable', 'Airtable'], ['salesforce', 'Salesforce / Nonprofit Cloud'], ['case_management', 'A case-management system'], ['website_builder', 'Website builder (Wix, Squarespace, WordPress)'], ['custom', 'Custom software'], ['other', 'Other']]);
+const dataTypes = opt([['contact_info', 'Contact info'], ['health_care_data', 'Health care data (patient or medical records)'], ['government_data', 'Federal or state government data'], ['minors', 'Information about minors'], ['financial', 'Financial / payment'], ['immigration_legal', 'Immigration or legal case info'], ['not_sensitive', 'Not sensitive'], ['not_sure', 'Not sure']]);
+const serviceOpts = [...services.map((s) => ({ value: s.slug, label: s.name })), { value: 'not_sure', label: 'Not sure yet' }];
+const timelines = opt([['flexible', 'Flexible'], ['3_months', 'Within 3 months'], ['6_months', 'Within 6 months'], ['hard_deadline', 'Hard deadline']]);
+const budgets = ['Under $50k', '$50k–$250k', '$250k–$1M', '$1M–$5M', 'Over $5M', 'Prefer not to say'];
+const setAside = opt([['yes', 'Yes'], ['some', 'Some'], ['not_yet', 'Not yet'], ['no', 'No']]);
+const fundSources = opt([['federal', 'Federal funding'], ['state', 'State funding'], ['local_government', 'Local government'], ['foundation_donor', 'Private foundation or donor'], ['earned_revenue', 'Earned revenue'], ['none_yet', 'No funding yet'], ['not_sure', 'Not sure']]);
+const yesNoNotSure = opt([['yes', 'Yes'], ['no', 'No'], ['not_sure', 'Not sure']]);
+const otherFunding = opt([['yes', 'Yes'], ['no', 'No'], ['not_yet', 'Not yet']]);
+const tierOpts = [...tiers.map((t) => ({ value: t.id, label: t.name, range: t.range.replace(' standard rates', '') })), { value: 'not_sure', label: 'Not sure yet', range: 'We’ll work it out together' }];
+const owners = opt([['staff', 'A staff member'], ['volunteer', 'A volunteer'], ['outside_it', 'An outside IT person or vendor'], ['no_one_yet', 'No one yet']]);
+const comfort = opt([['step_by_step', 'Prefers step-by-step guides'], ['learns_tools', 'Comfortable learning new tools'], ['settings_admin', 'Can handle settings and admin'], ['technical', 'Technical / can read code']]);
+const learn = opt([['live', 'Live walkthrough'], ['video', 'Recorded video'], ['written', 'Written guide'], ['quick_reference', 'Quick-reference sheet']]);
+const referral = ['A referral partner', 'Another organization', 'Search', 'Social media', 'An event', 'Other'];
+
+const infoIcon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="#5BC98A" stroke-width="1.8"/><path d="M11 10v6M11 6.5v.5" stroke="#5BC98A" stroke-width="2" stroke-linecap="round"/></svg>';
+---
+<Base title="Apply" description="Apply to work with Blackberry Py Development. Tell us about your organization and how your work runs today — about 15 minutes, saved as you go.">
+  <!-- Intro (step 0) -->
+  <section class="container intro" data-step="0" id="step-0">
+    <div class="stack intro__text" style="--gap: 22px">
+      <Eyebrow label="Apply" />
+      <h1>Ready to get started?</h1>
+      <p class="lede">This application helps us understand what your organization does and how your work runs today — so the first conversation starts with solutions, not questions. It takes about 15 minutes. You can stop and come back.</p>
+      <div class="card stack" style="--gap: 10px; max-width: 620px">
+        <span class="label" style="color: var(--bp-gold)">What you’ll need</span>
+        <ul class="need"><li>A rough sense of your budget</li><li>The names of the tools you use</li><li>One workflow that slows your team down</li></ul>
+      </div>
+      <div class="btn-row">
+        <a href="#step-1" class="btn btn--primary btn--lg" data-go="1">Start the application</a>
+        <a href="/contact" class="text-link">Have questions first? Book a free discovery call</a>
+      </div>
+      <p class="small muted" data-resume hidden>You have answers saved on this device. <a href="#step-1" data-go="1">Pick up where you left off</a> or <button type="button" class="linkish" data-clear>start over</button>.</p>
+    </div>
+    <img src="/images/pip-laptop.webp" alt="Pip, a smiling purple python in glasses and a knit cap, working at a laptop." width="380" height="380" />
+  </section>
+
+  <div class="container flow" data-flow>
+    <aside class="rail" aria-label="Application progress">
+      <p class="label rail__label" data-progress-label>Step 1 of 6</p>
+      <div class="rail__bar" aria-hidden="true"><span data-progress-bar></span></div>
+      <ol class="rail__steps">
+        {steps.map((s) => (
+          <li><a href={`#step-${s.n}`} data-go={s.n} data-rail={s.n}>{s.n < 7 ? `${s.n}. ` : ''}{s.title}</a></li>
+        ))}
+      </ol>
+      <div class="notice why"><img src="/images/pip-laptop.webp" alt="" width="56" height="56" /><p class="small"><strong>Why we ask: </strong><span data-pip>{steps[0].pip}</span></p></div>
+      <p class="small muted">Your answers are saved on this device as you go.</p>
+    </aside>
+
+    <form id="application" class="form-card app" method="post" action={endpoint} novalidate>
+      <div class="error-summary" data-error-summary role="alert" tabindex="-1" hidden>
+        <strong data-error-count>There’s a problem with this step</strong>
+        <ul data-error-list></ul>
+      </div>
+
+      <!-- STEP 1 -->
+      <section class="step" data-step="1" id="step-1" data-pip-text={steps[0].pip} aria-labelledby="h-1">
+        <h2 id="h-1">Your organization</h2>
+        <label class="field" data-q="Organization name">Organization name (required)<input type="text" name="org_name" autocomplete="organization" required /><span class="field__error" data-error-for="org_name" hidden>Enter your organization’s name.</span></label>
+        <label class="field" data-q="Website">Website or social page<input type="url" name="org_url" inputmode="url" placeholder="https://" /></label>
+        <fieldset data-q="Organization type" data-required-group="org_type">
+          <legend>Organization type (required)</legend>
+          <div class="options">{orgTypes.map((o) => <label class="option"><input type="radio" name="org_type" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="org_type" hidden>Choose your organization type.</span>
+        </fieldset>
+        <label class="field" data-q="Other organization type" data-show-when='{"name":"org_type","in":["other"]}'>Tell us what kind of organization<input type="text" name="org_type_other" /></label>
+        <label class="field" data-q="What the organization does">What does your organization do? (required)<span class="field__hint">One to three sentences.</span><textarea name="org_mission" rows="3" required></textarea><span class="field__error" data-error-for="org_mission" hidden>Tell us what your organization does.</span></label>
+        <label class="field" data-q="Who you serve">Who do you serve? (required)<textarea name="org_community" rows="3" required></textarea><span class="field__error" data-error-for="org_community" hidden>Tell us who you serve.</span></label>
+        <div class="grid" style="--min: 180px; --gap: 16px">
+          <label class="field" data-q="Location">Where do you work? (required)<input type="text" name="org_location" placeholder="City, region or online" required /><span class="field__error" data-error-for="org_location" hidden>Tell us where you work.</span></label>
+          <label class="field" data-q="Paid staff">Paid staff (required)<select name="staff_count" required><option value="">Choose one</option>{staff.map((s) => <option>{s}</option>)}</select><span class="field__error" data-error-for="staff_count" hidden>Choose a range.</span></label>
+          <label class="field" data-q="Regular volunteers">Regular volunteers<select name="volunteer_count"><option value="">Choose one</option>{volunteers.map((s) => <option>{s}</option>)}</select></label>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step" data-step="2" id="step-2" data-pip-text={steps[1].pip} aria-labelledby="h-2">
+        <h2 id="h-2">About you</h2>
+        <div class="grid" style="--min: 220px; --gap: 16px">
+          <label class="field" data-q="Name">Your name (required)<input type="text" name="contact_name" autocomplete="name" required /><span class="field__error" data-error-for="contact_name" hidden>Enter your name.</span></label>
+          <label class="field" data-q="Role">Your role (required)<input type="text" name="contact_role" autocomplete="organization-title" required /><span class="field__error" data-error-for="contact_role" hidden>Enter your role.</span></label>
+          <label class="field" data-q="Email">Email (required)<input type="email" name="contact_email" autocomplete="email" required /><span class="field__error" data-error-for="contact_email" hidden>Enter an email address like name@example.org.</span></label>
+          <label class="field" data-q="Phone">Phone<input type="tel" name="contact_phone" autocomplete="tel" /></label>
+        </div>
+        <fieldset data-q="Best way to reach you" data-required-group="contact_pref">
+          <legend>Best way to reach you (required)</legend>
+          <div class="options--inline">{contactPrefs.map((o) => <label class="option"><input type="radio" name="contact_pref" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="contact_pref" hidden>Choose how we should reach you.</span>
+        </fieldset>
+        <fieldset data-q="Best times">
+          <legend>Best times</legend>
+          <div class="options--inline">{times.map((o) => <label class="option"><input type="checkbox" name="contact_times" value={o.value} />{o.label}</label>)}</div>
+        </fieldset>
+        <fieldset data-q="Decision-maker" data-required-group="decision_maker">
+          <legend>Are you the decision-maker for this project? (required)</legend>
+          <div class="options" style="--min: 100%">{deciders.map((o) => <label class="option"><input type="radio" name="decision_maker" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="decision_maker" hidden>Choose one.</span>
+        </fieldset>
+        <label class="field" data-q="Who decides" data-show-when='{"name":"decision_maker","in":["no"]}'>Who decides? (their role)<input type="text" name="decision_maker_role" /></label>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step" data-step="3" id="step-3" data-pip-text={steps[2].pip} aria-labelledby="h-3">
+        <h2 id="h-3">How your work runs today</h2>
+        <label class="field" data-q="Workflow that slows the team down">Describe one workflow that slows your team down (required)<span class="field__hint">What starts it? What happens next? Where does it get stuck? Use your own words.</span><textarea name="workflow_description" rows="6" required></textarea><span class="field__error" data-error-for="workflow_description" hidden>Describe the workflow in a few sentences.</span></label>
+        <fieldset data-q="Who’s involved" data-required-group="workflow_roles">
+          <legend>Who’s involved? (required)</legend>
+          <div class="options">{roles.map((o) => <label class="option"><input type="checkbox" name="workflow_roles" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="workflow_roles" hidden>Choose at least one.</span>
+        </fieldset>
+        <div class="grid" style="--min: 220px; --gap: 16px">
+          <label class="field" data-q="How often">How often does it happen? (required)<select name="workflow_frequency" required><option value="">Choose one</option>{frequency.map((o) => <option value={o.value}>{o.label}</option>)}</select><span class="field__error" data-error-for="workflow_frequency" hidden>Choose how often.</span></label>
+          <label class="field" data-q="Volume">Roughly how many each time?<input type="text" name="workflow_volume" placeholder="e.g. 40 referrals a week" /></label>
+        </div>
+        <fieldset data-q="Tools used today" data-required-group="current_tools">
+          <legend>Tools you use today (required)</legend>
+          <div class="options" style="--min: 240px">{tools.map((o) => <label class="option"><input type="checkbox" name="current_tools" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="current_tools" hidden>Choose at least one.</span>
+        </fieldset>
+        <label class="field" data-q="Tool names">Other or specific tool names<input type="text" name="current_tools_detail" /></label>
+        <label class="field" data-q="Duplicate entry">Where does information get entered more than once?<textarea name="duplicate_entry" rows="3"></textarea></label>
+        <fieldset data-q="Kinds of information" data-required-group="data_types">
+          <legend>What kinds of information does this involve? (required)</legend>
+          <p class="field__hint small">Don’t include any actual records — we only need to know the kind of information so we plan for it safely.</p>
+          <div class="options" style="--min: 260px">{dataTypes.map((o) => <label class="option"><input type="checkbox" name="data_types" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="data_types" hidden>Choose at least one, or “Not sure.”</span>
+        </fieldset>
+        <div class="notice" role="status" data-show-when='{"name":"data_types","in":["health_care_data","government_data"]}'>
+          <Fragment set:html={infoIcon} /><p>That’s okay — we work with this kind of data. It means we’ll plan additional safeguards together during scoping, such as data-handling agreements and access controls.</p>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="step" data-step="4" id="step-4" data-pip-text={steps[3].pip} aria-labelledby="h-4">
+        <h2 id="h-4">What you need</h2>
+        <fieldset data-q="Kinds of work" data-required-group="services">
+          <legend>Which kinds of work sound right? (required)</legend>
+          <div class="options" style="--min: 240px">{serviceOpts.map((o) => <label class="option"><input type="checkbox" name="services" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="services" hidden>Choose at least one, or “Not sure yet.”</span>
+        </fieldset>
+        <label class="field" data-q="Success in six months">What would success look like six months from now? (required)<textarea name="success_definition" rows="4" required></textarea><span class="field__error" data-error-for="success_definition" hidden>Tell us what success would look like.</span></label>
+        <label class="field" data-q="Tried before">Have you tried to fix this before?<textarea name="prior_attempts" rows="3"></textarea></label>
+        <fieldset data-q="Timeline" data-required-group="timeline">
+          <legend>Timeline (required)</legend>
+          <div class="options" style="--min: 100%">{timelines.map((o) => <label class="option"><input type="radio" name="timeline" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="timeline" hidden>Choose a timeline.</span>
+        </fieldset>
+        <div class="grid" style="--min: 200px; --gap: 16px" data-show-when='{"name":"timeline","in":["hard_deadline"]}'>
+          <label class="field" data-q="Deadline">Deadline<input type="date" name="deadline_date" /></label>
+          <label class="field" data-q="Deadline reason">What’s driving it?<input type="text" name="deadline_reason" placeholder="e.g. grant report due" /></label>
+        </div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="step" data-step="5" id="step-5" data-pip-text={steps[4].pip} aria-labelledby="h-5">
+        <h2 id="h-5">Budget &amp; tier</h2>
+        <label class="field" data-q="Annual operating budget">Annual operating budget (required)<select name="org_budget" required style="max-width: 360px"><option value="">Choose one</option>{budgets.map((b) => <option>{b}</option>)}</select><span class="field__error" data-error-for="org_budget" hidden>Choose a range, or “Prefer not to say.”</span></label>
+        <fieldset data-q="Money set aside" data-required-group="project_funding">
+          <legend>Is there money set aside for this project? (required)</legend>
+          <div class="options--inline">{setAside.map((o) => <label class="option"><input type="radio" name="project_funding" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="project_funding" hidden>Choose one.</span>
+        </fieldset>
+        <fieldset data-q="Funding sources" data-required-group="funding_sources">
+          <legend>Where does this project’s funding come from? (required)</legend>
+          <div class="options">{fundSources.map((o) => <label class="option"><input type="checkbox" name="funding_sources" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="funding_sources" hidden>Choose at least one, or “Not sure.”</span>
+        </fieldset>
+        <div class="notice" role="status" data-show-when='{"name":"funding_sources","in":["federal","state"]}'>
+          <Fragment set:html={infoIcon} /><p>Good to know — government-funded projects often come with specific requirements. We’ll review them with you and build in the safeguards they call for.</p>
+        </div>
+        <fieldset data-q="Grant restrictions" data-required-group="funding_restrictions">
+          <legend>Is any of it grant-funded with restrictions or reporting requirements? (required)</legend>
+          <div class="options--inline">{yesNoNotSure.map((o) => <label class="option"><input type="radio" name="funding_restrictions" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="funding_restrictions" hidden>Choose one.</span>
+        </fieldset>
+        <label class="field" data-q="Restriction details" data-show-when='{"name":"funding_restrictions","in":["yes"]}'>Tell us about the restrictions<textarea name="funding_restrictions_detail" rows="3"></textarea></label>
+        <fieldset data-q="Other funding">
+          <legend>Are you pursuing other funding for this project?</legend>
+          <div class="options--inline">{otherFunding.map((o) => <label class="option"><input type="radio" name="other_funding" value={o.value} />{o.label}</label>)}</div>
+        </fieldset>
+        <fieldset data-q="Closest tier" data-required-group="tier_selfselect">
+          <legend>Which tier sounds closest? (required)</legend>
+          <div class="grid" style="--min: 200px; --gap: 12px">
+            {tierOpts.map((t) => (
+              <label class="option-card"><input type="radio" name="tier_selfselect" value={t.value} /><strong>{t.label}</strong><span class="small" style="color: var(--bp-green-text); font-weight: 700">{t.range}</span></label>
+            ))}
+          </div>
+          <span class="field__error" data-error-for="tier_selfselect" hidden>Choose a tier, or “Not sure yet.”</span>
+          <p class="small muted" style="margin-top: 10px">We confirm the tier together before any work starts. Choosing a tier here doesn’t commit you to a fee. Budget information is confidential and only seen by the people who decide tiers.</p>
+        </fieldset>
+        <label class="field" data-q="Budget notes">Anything else about budget?<textarea name="budget_notes" rows="3"></textarea></label>
+      </section>
+
+      <!-- STEP 6 -->
+      <section class="step" data-step="6" id="step-6" data-pip-text={steps[5].pip} aria-labelledby="h-6">
+        <h2 id="h-6">Ownership &amp; handoff</h2>
+        <fieldset data-q="Who runs it day to day" data-required-group="owner_type">
+          <legend>Who will run the system day to day? (required)</legend>
+          <div class="options" style="--min: 100%">{owners.map((o) => <label class="option"><input type="radio" name="owner_type" value={o.value} />{o.label}</label>)}</div>
+          <span class="field__error" data-error-for="owner_type" hidden>Choose one.</span>
+        </fieldset>
+        <fieldset data-q="Comfort with technology" data-required-group="owner_comfort">
+          <legend>Their comfort with technology (required)</legend>
+          <div class="grid" style="--min: 200px; --gap: 12px">{comfort.map((o) => <label class="option-card"><input type="radio" name="owner_comfort" value={o.value} /><span>{o.label}</span></label>)}</div>
+          <span class="field__error" data-error-for="owner_comfort" hidden>Choose one.</span>
+        </fieldset>
+        <fieldset data-q="How the team learns">
+          <legend>How does your team like to learn?</legend>
+          <div class="options--inline">{learn.map((o) => <label class="option"><input type="checkbox" name="training_pref" value={o.value} />{o.label}</label>)}</div>
+        </fieldset>
+        <label class="field" data-q="Accessibility needs">Accessibility needs for your team or community<span class="field__hint">For example screen readers, languages, or low-bandwidth connections.</span><textarea name="accessibility_needs" rows="3"></textarea></label>
+        <label class="field" data-q="How you heard about us">How did you hear about us?<select name="referral_source" style="max-width: 360px"><option value="">Choose one</option>{referral.map((r) => <option>{r}</option>)}</select></label>
+      </section>
+
+      <!-- STEP 7: REVIEW -->
+      <section class="step" data-step="7" id="step-7" data-pip-text={steps[6].pip} aria-labelledby="h-7">
+        <h2 id="h-7">Review &amp; submit</h2>
+        <div class="review" data-review><p class="muted small">Your answers will appear here.</p></div>
+        <label class="option consent"><input type="checkbox" name="consent_terms" value="yes" required /><span>I agree to the <a href="/terms">Terms &amp; Conditions</a> and acknowledge the <a href="/privacy">Privacy Policy</a>. (required)</span></label>
+        <span class="field__error" data-error-for="consent_terms" hidden>Please agree to the Terms and acknowledge the Privacy Policy.</span>
+        <label class="option consent"><input type="checkbox" name="consent_contact" value="yes" required /><span>Blackberry Py can contact me about this application. (required)</span></label>
+        <span class="field__error" data-error-for="consent_contact" hidden>We need permission to contact you about your application.</span>
+      </section>
+
+      <!-- Internal fields -->
+      <input type="hidden" name="requires_additional_safeguards" value="false" />
+      <input type="hidden" name="safeguard_reasons" value="" />
+      <input type="hidden" name="form" value="application" />
+      <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+
+      <div class="app__nav">
+        <button type="button" class="btn btn--secondary" data-back>Back</button>
+        <button type="button" class="btn btn--primary btn--lg" data-next>Next</button>
+        <button type="submit" class="btn btn--primary btn--lg" data-submit>Submit application</button>
+      </div>
+      <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
+    </form>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/apply';
+</script>
+
+<style>
+  .intro { display: flex; flex-wrap: wrap; gap: 48px 72px; align-items: center; padding-block: 72px 96px; }
+  .intro__text { flex: 1 1 560px; }
+  .intro img { flex: 0 1 380px; width: 100%; max-width: 380px; }
+  .need { margin: 0; padding-left: 18px; }
+  .linkish { background: none; border: 0; padding: 0; color: var(--bp-green-text); text-decoration: underline; font: inherit; cursor: pointer; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; padding-block: 48px 96px; }
+  .rail { flex: 1 1 280px; max-width: 340px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 110px; }
+  .rail__label { color: var(--bp-gold); }
+  .rail__bar { height: 6px; background: var(--bp-rule); border-radius: 3px; overflow: hidden; }
+  .rail__bar span { display: block; height: 100%; width: 0; background: var(--bp-green-text); transition: width .4s var(--bp-ease); }
+  .rail__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rail__steps a { display: block; min-height: 44px; padding: 10px 12px; border-radius: var(--bp-radius); color: var(--bp-text-muted); text-decoration: none; font-size: 15px; }
+  .rail__steps a.is-done { color: var(--bp-text); }
+  .rail__steps a.is-done::after { content: '  ✓'; color: var(--bp-green-text); }
+  .rail__steps a[aria-current='step'] { background: var(--bp-gold); color: var(--bp-ink); font-weight: 700; }
+  .why img { width: 56px; flex: none; }
+
+  .app { flex: 999 1 560px; min-width: 0; }
+  .step { display: flex; flex-direction: column; gap: 24px; }
+  .step h2 { font-size: clamp(26px, 3.4vw, 32px); }
+  .app__nav { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid var(--bp-rule); }
+  .consent { align-items: flex-start; }
+  .consent input { margin-top: 3px; }
+  .review { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Without JS: intro + every step show at once and the form submits normally. */
+  .flow .rail, .app__nav [data-back], .app__nav [data-next] { display: none; }
+  :global(.js) .flow .rail { display: flex; }
+  :global(.js) .app__nav [data-back], :global(.js) .app__nav [data-next] { display: inline-flex; }
+  :global(.js) [data-step]:not(.is-current) { display: none; }
+  :global(.js) .flow:not(.is-active) { display: none; }
+  :global(.js) .app__nav [data-submit]:not(.is-visible) { display: none; }
+  @media (max-width: 900px) { .rail { position: static; max-width: none; } .rail__steps { display: none; } }
+</style>

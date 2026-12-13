@@ -1,0 +1,54 @@
+---
+/**
+ * PRELOADER SLOT — reserved for the generated brand animation.
+ *
+ * Renders nothing until `enabled` is true AND the asset files exist in
+ * /public/preloader/. Rules (site spec §0):
+ *   - first visit per browser session only (sessionStorage flag)
+ *   - 2.5 s maximum, then removed; never blocks the page longer than that
+ *   - focusable "Skip intro" button
+ *   - decorative layer is aria-hidden; a visually hidden status speaks instead
+ *   - prefers-reduced-motion: show the poster frame briefly, no motion
+ *
+ * To turn it on: add preloader.webm (VP9 + alpha), preloader.mp4 (HEVC + alpha)
+ * and preloader-poster.png to /public/preloader/, then set ENABLED below to true.
+ */
+const ENABLED = false;
+interface Props { enabled?: boolean }
+const { enabled = ENABLED } = Astro.props;
+---
+{enabled && (
+  <div id="bp-preloader" class="preloader" hidden>
+    <div aria-hidden="true" class="preloader__media">
+      <video muted playsinline autoplay preload="auto" poster="/preloader/preloader-poster.png">
+        <source src="/preloader/preloader.mp4" type='video/mp4; codecs="hvc1"' />
+        <source src="/preloader/preloader.webm" type="video/webm" />
+      </video>
+    </div>
+    <p class="sr-only" role="status">Loading Blackberry Py</p>
+    <button type="button" class="btn btn--secondary preloader__skip">Skip intro</button>
+  </div>
+)}
+
+{enabled && (
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('bp-preloader');
+      if (!el) return;
+      try { if (sessionStorage.getItem('bp-intro-seen')) { el.remove(); return; } sessionStorage.setItem('bp-intro-seen', '1'); } catch (e) {}
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.hidden = false;
+      var done = function () { el.classList.add('is-done'); setTimeout(function () { el.remove(); }, 400); };
+      el.querySelector('.preloader__skip').addEventListener('click', done);
+      setTimeout(done, reduce ? 600 : 2500);
+    })();
+  </script>
+)}
+
+<style>
+  .preloader { position: fixed; inset: 0; z-index: 90; background: var(--bp-bg-deep); display: grid; place-items: center; transition: opacity .4s ease; }
+  .preloader[hidden] { display: none; }
+  .preloader.is-done { opacity: 0; pointer-events: none; }
+  .preloader__media video { width: min(70vmin, 520px); height: auto; }
+  .preloader__skip { position: absolute; right: 24px; bottom: 24px; }
+</style>

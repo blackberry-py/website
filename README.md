@@ -1,0 +1,96 @@
+# Blackberry Py Development — website
+
+Static marketing site and application flow for **Blackberry-Py Development, LLC**, built with [Astro](https://docs.astro.build) 7. The output is plain HTML/CSS/JS in `dist/`, so it runs on any static host, including Spaceship.
+
+- **Design:** [design canvas](https://claude.ai/artifact/Fw4fTafLYyW5uAoo6wdd9L) (dark, Pan-African theme v3)
+- **Content & rules:** `docs/BLACKBERRY-PY-SITE-SPEC.md` (sitemap, copy, application fields, policy references)
+
+## Run it
+
+```sh
+npm install
+cp .env.example .env    # fill in the form endpoints
+npm run dev             # http://localhost:4321
+npm run build           # type-checks (astro check), then builds to dist/
+npm run preview         # serve the built site locally
+```
+
+Requires Node **22.23.4+** (Astro 7's minimum).
+
+## Deploy (Spaceship or any static host)
+
+1. `npm run build`
+2. Upload the **contents** of `dist/` to the web root (`public_html/` on shared hosting).
+3. Make sure the host serves `404.html` for missing pages.
+
+## Project layout
+
+```
+src/
+  data/          site.ts, services.ts, tiers.ts — all copy that repeats lives here
+  layouts/       Base.astro — <head>, nav, footer, preloader + chat slots
+  components/    Nav, Footer, Eyebrow, CtaBand, TierCards, Preloader
+  pages/         one file per route; services/[slug].astro builds all 6 service pages
+  scripts/       apply.ts (application), simple-form.ts (contact/sponsor), reveal.ts
+  styles/        global.css — tokens, base, components, motion
+public/images/   logos, emblem, Pip, social image
+```
+
+To change a service, tier, step or address, edit `src/data/*`. Every page that uses it updates.
+
+## How the page transitions work
+
+They're **native cross-document View Transitions**: there's no client-side router. In `global.css`:
+
+- `@view-transition { navigation: auto; }` asks the browser to animate between same-origin page loads.
+- `::view-transition-old(root)` fades the old page out (220ms) and `::view-transition-new(root)` fades and lifts the new page in (620ms).
+- `.site-header { view-transition-name: site-header; }` gives the header its own layer, so it stays put while the content changes.
+
+Browsers without support just load the page normally. Every script runs on each load as usual, so no `astro:page-load` listeners are needed. Sections also fade up once as they scroll into view (`[data-reveal]` + `src/scripts/reveal.ts`). That only happens after `<html class="js">` is set, so content is never hidden when JS is off. All motion is disabled under `prefers-reduced-motion`.
+
+## Slots left open
+
+| Slot | Where | What to do |
+|---|---|---|
+| **Preloader** | `src/components/Preloader.astro` (Home only) | Add `preloader.webm`, `preloader.mp4` and `preloader-poster.png` to `public/preloader/`, then set `ENABLED = true`. The first-visit-only, 2.5s max, Skip button and reduced-motion handling are already wired. |
+| **Chat widget** | Comment at the end of `src/layouts/Base.astro` | Paste the Spaceship chat embed there. Keep the bottom-right corner clear. |
+| **Headshots** | `about.astro`, `index.astro` (`.person__photo`) | Replace the initials with `<img>` tags once photos exist. |
+| **Terms / Privacy** | `src/pages/terms.astro`, `privacy.astro` | Paste the updated text and remove `noindex`. |
+| **Reversed logo** | — | A light-lettering logo for dark backgrounds, from the brand SVG masters. Until then the nav uses the emblem and the footer uses the Dark Background lockup. |
+
+## Forms
+
+All endpoints come from `.env` (see `.env.example`). They're `PUBLIC_` values that ship to the browser, so use the public endpoint URL your form service gives you, never a secret API key. If you route through SendGrid, put a small server-side function in front of it that holds the key.
+
+| Form | Env var | Notes |
+|---|---|---|
+| Application `/apply` | `PUBLIC_APPLY_ENDPOINT` | `multipart/form-data` POST with `Accept: application/json`. On a 2xx response the visitor goes to `/apply/received`. |
+| Contact `/contact` | `PUBLIC_CONTACT_ENDPOINT` | |
+| Sponsorship `/fund#sponsor` | `PUBLIC_SPONSOR_ENDPOINT` | Falls back to the contact endpoint if empty. |
+| Contributions `/fund#contribute` | `PUBLIC_FUND_CHECKOUT_URL` | Redirects to hosted checkout with `?amount=&frequency=` appended. **Check which query parameters your payment provider honors** and adjust `fund.astro`. The site never collects card details. |
+
+Every form has a hidden honeypot field named `website`. Have the form service drop any submission where it's filled in.
+
+### Application fields
+
+Field names match the spec, §8. Checkbox groups send repeated keys (for example `services=backend-apis&services=not_sure`).
+
+- **Step 1:** `org_name`*, `org_url`, `org_type`*, `org_type_other`, `org_mission`*, `org_community`*, `org_location`*, `staff_count`*, `volunteer_count`
+- **Step 2:** `contact_name`*, `contact_role`*, `contact_email`*, `contact_phone`, `contact_pref`*, `contact_times[]`, `decision_maker`*, `decision_maker_role`
+- **Step 3:** `workflow_description`*, `workflow_roles[]`*, `workflow_frequency`*, `workflow_volume`, `current_tools[]`*, `current_tools_detail`, `duplicate_entry`, `data_types[]`*
+- **Step 4:** `services[]`*, `success_definition`*, `prior_attempts`, `timeline`*, `deadline_date`, `deadline_reason`
+- **Step 5:** `org_budget`*, `project_funding`*, `funding_sources[]`*, `funding_restrictions`*, `funding_restrictions_detail`, `other_funding`, `tier_selfselect`*, `budget_notes`
+- **Step 6:** `owner_type`*, `owner_comfort`*, `training_pref[]`, `accessibility_needs`, `referral_source`
+- **Review:** `consent_terms`*, `consent_contact`*
+- **Internal:** `requires_additional_safeguards` (`true`/`false`), `safeguard_reasons` (e.g. `health_care_data, state_funding`), `form=application`
+
+\* = required. Conditional fields are disabled while hidden, so they aren't sent.
+
+**Safeguards flag:** `requires_additional_safeguards` is `true` when `data_types` includes health care or government data, or `funding_sources` includes federal or state funding. Configure the notification email so it starts with **[Safeguards review]** when it's true. The applicant never sees the flag. They only see the reassurance note.
+
+**Saved on this device:** answers are kept in `localStorage` (`bp-apply-v1`) as the visitor types and cleared after a successful submit. Consent boxes and the honeypot are never saved.
+
+## Notes
+
+- `npm audit` reports moderate advisories in `svgo` (a build-time dependency of Astro). It doesn't ship in the static output. Update Astro when a patched release lands.
+- Fonts are self-hosted through Fontsource (Nunito Sans as the Avenir Next fallback, JetBrains Mono as the Menlo fallback). Georgia is a system font.

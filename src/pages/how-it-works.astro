@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { steps } from '../data/site';
+---
+<Base title="How it works" description="Six steps from your application to a system your team owns: apply, discovery call, scope & tier match, build together, handoff & enablement, retrospective.">
+  <section class="container stack intro" style="--gap: 22px">
+    <Eyebrow label="How it works" />
+    <h1>From your application to a system your team owns.</h1>
+    <p class="lede">Six steps. At each one you know what we need from you and what you get back — and the people who will use the system help decide what it becomes.</p>
+  </section>
+
+  <section class="container" style="padding-bottom: 96px">
+    <div class="row row--head label" aria-hidden="true"><span>Step</span><span>What you do</span><span>What you get</span></div>
+    <ol class="timeline">
+      {steps.map((s) => (
+        <li class="row" data-reveal>
+          <div class="row__step"><span class="num">{s.n}</span><h2>{s.title}</h2></div>
+          <div><span class="sr-only">What you do: </span>{s.you}</div>
+          <div class="muted"><span class="sr-only">What you get: </span>{s.get}</div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="band-panel">
+    <div class="container section split" style="--align: center">
+      <div class="grow stack" data-reveal>
+        <h2>Every project ends with a retrospective.</h2>
+        <p class="lede">After final UAT and the adoption and enablement sessions, we sit down with you to look honestly at what worked for your organization, what we could have done better, and what to adjust.</p>
+      </div>
+      <div class="side promise" data-reveal>
+        <span class="label">The promise</span>
+        <p class="promise__title">Your team can run what we build — or bring in another engineer.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .intro { padding-block: 72px 56px; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 28px 0; border-bottom: 1px solid var(--bp-rule); }
+  .row > :first-child { flex: 0 0 260px; }
+  .row > :not(:first-child) { flex: 1 1 280px; }
+  .row--head { padding: 0 0 12px; border-bottom: 2px solid var(--bp-text); color: var(--bp-gold); }
+  .row__step { display: flex; gap: 16px; align-items: baseline; }
+  .row__step .num { font-size: 14px; }
+  .row__step h2 { font-size: 24px; line-height: 1.2; }
+  @media (max-width: 640px) { .row--head { display: none; } }
+</style>

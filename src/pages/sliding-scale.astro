@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import TierCards from '../components/TierCards.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const decide = [
+  { n: '01', t: 'You pick the closest tier', d: 'Choose it in the application — or pick “Not sure yet.”' },
+  { n: '02', t: 'We review it together', d: 'Budget, funding restrictions and scope, on the discovery call.' },
+  { n: '03', t: 'It goes in writing', d: 'Your tier and fee are in the written scope before any work starts.' },
+];
+// Answers follow BBPY-FIN-003 (§4, §6, §7, §8, §10, §11, §12) and BBPY-FIN-004 §11.
+const faqs = [
+  { q: 'Do discounted clients get less?', a: 'Your scope, support hours and timeline are set in your agreement and can differ by engagement. Security, privacy, accessibility and ethical standards never change because of your tier.' },
+  { q: 'What isn’t discounted?', a: 'Third-party costs like software licenses and hosting are billed at cost, separately from our fees, and usually aren’t discounted unless a subsidy covers them.' },
+  { q: 'Can our tier change?', a: 'We review tiers once a year for ongoing work, or sooner if your circumstances change. Any change is communicated in advance and follows your contract.' },
+  { q: 'Can we ask you to reconsider our tier?', a: 'Yes. Tell us what we missed and we’ll review it.' },
+  { q: 'Who sees our financial information?', a: 'Only the people who decide tiers. It’s kept confidential.' },
+  { q: 'Is there a limit on free and pay-what-you-can work?', a: 'Yes. Community-tier work depends on our available capacity and subsidy budget, so some applications may wait for an opening.' },
+  { q: 'How do you fund discounted work?', a: 'Through our full-rate commercial work, grants where eligible, sponsorships that never influence our recommendations, and contributions to our Community Technology Access Fund. Never through vendor commissions.' },
+  { q: 'Do you work with fiscally sponsored groups?', a: 'Yes. Tell us about your sponsor in the application and we’ll factor in any requirements it sets.' },
+];
+---
+<Base title="Sliding scale" description="Four fee tiers — Community, Nonprofit, Small business & social enterprise, and Standard — so cost doesn’t decide who gets access to useful technology.">
+  <section class="container stack intro" style="--gap: 22px">
+    <Eyebrow label="Sliding scale" />
+    <h1>Everybody should get a piece of the Py.</h1>
+    <p class="lede">Cost shouldn’t decide who gets access to useful technology. Our fees reflect each organization’s resources — and full-rate work funds the free and reduced-fee work.</p>
+  </section>
+
+  <section class="container stack" style="--gap: 24px; padding-bottom: 40px">
+    <Eyebrow label="01 / The four tiers" />
+    <TierCards detailed />
+  </section>
+
+  <section class="container section stack" style="--gap: 28px; padding-top: 56px">
+    <Eyebrow label="02 / How your tier is decided" />
+    <ol class="grid decide" style="--min: 260px; --gap: 32px">
+      {decide.map((d) => (
+        <li class="rule-top stack" style="--gap: 8px" data-reveal><span class="num">{d.n}</span><h3>{d.t}</h3><span class="muted">{d.d}</span></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="band-panel">
+    <div class="container section split" style="--align: center">
+      <div class="grow stack" data-reveal>
+        <Eyebrow label="03 / How it’s funded" />
+        <h2>Standard-rate projects help fund free and reduced-fee work for other teams.</h2>
+        <p>Discounted work is also supported by grants where eligible, sponsorships that never influence our recommendations, and contributions to our Community Technology Access Fund. Free and pay-what-you-can hours depend on available capacity, so some Community-tier applications may wait for an opening.</p>
+        <a class="text-link" href="/fund">Help fund it →</a>
+      </div>
+      <div class="side promise" data-reveal>
+        <span class="label">Our commitment</span>
+        <p class="promise__title">We never use vendor commissions to fund discounted work.</p>
+        <p class="small">We don’t accept them at all — for any tier.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section stack" style="--gap: 12px">
+    <Eyebrow label="04 / Questions" />
+    <div class="grid faq" style="--min: 420px; --gap: 0 56px">
+      {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .intro { padding-block: 72px 56px; }
+  .decide { list-style: none; margin: 0; padding: 0; }
+  .faq { align-items: start; }
+</style>

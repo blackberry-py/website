@@ -1,0 +1,12 @@
+---
+interface Props {
+  label: string;
+  /** Use on red or green bands so the label stays readable. */
+  onColor?: boolean;
+}
+const { label, onColor = false } = Astro.props;
+---
+<div class:list={['eyebrow', { 'eyebrow--on-color': onColor }]}>
+  <span class="eyebrow__rule" aria-hidden="true"><span></span><span></span><span></span></span>
+  <span class="eyebrow__label">{label}</span>
+</div>

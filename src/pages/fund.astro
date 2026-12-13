@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import { site } from '../data/site';
+
+const checkoutUrl = import.meta.env.PUBLIC_FUND_CHECKOUT_URL || '';
+const sponsorEndpoint = import.meta.env.PUBLIC_SPONSOR_ENDPOINT || import.meta.env.PUBLIC_CONTACT_ENDPOINT || undefined;
+const amounts = [25, 50, 100, 250];
+const uses = [
+  { t: 'Pro bono hours', d: 'Engineering time for Community-tier projects.' },
+  { t: 'Direct costs', d: 'Hosting and licenses for subsidized clients, so a project isn’t stuck on a bill.' },
+  { t: 'Work that lasts', d: 'Documentation and training, so the system outlives the project.' },
+];
+const metrics = ['Organizations served', 'Pro bono hours', 'Total subsidized value'];
+---
+<Base title="Community Technology Access Fund" description="Contribute to free and pay-what-you-can technology work for grassroots groups, mutual aid networks, and volunteer-led projects.">
+  <section class="container hero">
+    <div class="stack hero__text" style="--gap: 22px">
+      <Eyebrow label="Community Technology Access Fund" />
+      <h1>Put a piece of the Py on someone else’s plate.</h1>
+      <p class="lede">The Fund covers free and pay-what-you-can work for grassroots groups, mutual aid networks, and volunteer-led projects that can’t pay market rates.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary btn--lg" href="#contribute">Contribute</a>
+        <a class="btn btn--secondary btn--lg" href="#sponsor">Sponsor as an organization</a>
+      </div>
+    </div>
+    <img src="/images/pip-laptop.webp" alt="Pip, a smiling purple python in glasses and a knit cap, working at a laptop." width="360" height="360" />
+  </section>
+
+  <section class="container section section--flush-top stack" style="--gap: 24px">
+    <Eyebrow label="01 / Where it goes" />
+    <div class="grid" style="--min: 260px">
+      {uses.map((u) => <div class="card stack" style="--gap: 10px" data-reveal><h2 class="use__title">{u.t}</h2><p class="muted">{u.d}</p></div>)}
+    </div>
+  </section>
+
+  <section id="contribute" class="band-panel">
+    <div class="container section split">
+      <div class="stack" style="flex: 1 1 360px">
+        <Eyebrow label="02 / Contribute" />
+        <h2>Every contribution funds community hours.</h2>
+        <p>Payment happens on a secure checkout page. This site never sees your card number. You’ll get an email receipt.</p>
+      </div>
+      <form class="form-card" id="contribute-form" data-checkout={checkoutUrl} style="flex: 1 1 520px; max-width: 600px" novalidate>
+        <fieldset>
+          <legend>Amount</legend>
+          <div class="amounts">
+            {amounts.map((a) => <label class="amount"><input type="radio" name="amount" value={a} checked={a === 50} /><span>${a}</span></label>)}
+            <label class="amount"><input type="radio" name="amount" value="other" /><span>Other</span></label>
+          </div>
+          <label class="field other-amount" hidden>Other amount (USD)<input type="number" name="other_amount" min="1" step="1" inputmode="numeric" style="max-width: 220px" /></label>
+        </fieldset>
+        <fieldset>
+          <legend>How often</legend>
+          <div class="options--inline">
+            <label class="option"><input type="radio" name="frequency" value="one-time" checked />One time</label>
+            <label class="option"><input type="radio" name="frequency" value="monthly" />Monthly</label>
+          </div>
+        </fieldset>
+        <p class="disclosure">Contributions go to {site.legalName}’s Community Technology Access Fund. Blackberry-Py is not a charity, and contributions are not tax-deductible.</p>
+        <button type="submit" class="btn btn--primary btn--lg" data-cta>Contribute $50</button>
+        <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="sponsor" class="container section split">
+    <div class="stack" style="flex: 1 1 360px">
+      <Eyebrow label="03 / Sponsor as an organization" />
+      <h2>Fund a block of community hours.</h2>
+      <p>For businesses and funders who want to underwrite free and pay-what-you-can projects.</p>
+      <p><strong style="color: var(--bp-green-text)">Sponsors never influence which tools we recommend.</strong></p>
+    </div>
+    <form class="form-card" method="post" action={sponsorEndpoint} data-enhance data-fallback-email={site.email} data-success="Thanks — we’ll be in touch about sponsorship within 72 business hours." style="flex: 1 1 520px; max-width: 600px" novalidate>
+      <div class="grid" style="--min: 200px; --gap: 16px">
+        <label class="field">Organization (required)<input type="text" name="organization" autocomplete="organization" required /><span class="field__error" data-error-for="organization" hidden>Enter your organization’s name.</span></label>
+        <label class="field">Contact email (required)<input type="email" name="email" autocomplete="email" required /><span class="field__error" data-error-for="email" hidden>Enter an email address like name@example.org.</span></label>
+      </div>
+      <label class="field">Amount range
+        <select name="amount_range"><option>Under $1,000</option><option>$1,000–$5,000</option><option>$5,000–$25,000</option><option>Over $25,000</option></select>
+      </label>
+      <label class="field">Message<textarea name="message" rows="4"></textarea></label>
+      <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <input type="hidden" name="form" value="sponsorship" />
+      <div><button type="submit" class="btn btn--secondary">Send sponsorship inquiry</button></div>
+      <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
+    </form>
+  </section>
+
+  <section class="band-green">
+    <div class="container section stack" style="--gap: 24px; padding-block: 72px">
+      <Eyebrow label="04 / Accountability" onColor />
+      <div class="grid" style="--min: 220px">
+        {metrics.map((m) => <div class="metric"><span class="metric__value">—</span><span>{m}</span></div>)}
+      </div>
+      <p>Our first Fund report will be published here once the Fund has completed its first quarter.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/simple-form';
+
+  const form = document.getElementById('contribute-form') as HTMLFormElement | null;
+  if (form) {
+    const cta = form.querySelector<HTMLButtonElement>('[data-cta]')!;
+    const other = form.querySelector<HTMLElement>('.other-amount')!;
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const update = () => {
+      const value = (form.querySelector('input[name="amount"]:checked') as HTMLInputElement | null)?.value;
+      other.hidden = value !== 'other';
+      cta.textContent = value === 'other' ? 'Continue to secure checkout' : `Contribute $${value}`;
+    };
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const checkout = form.dataset.checkout;
+      if (!checkout) {
+        status.hidden = false;
+        status.dataset.state = 'error';
+        status.textContent = 'Online contributions open soon. In the meantime, email contact@blackberry-py.dev.';
+        return;
+      }
+      // Hand off to hosted checkout. Amount/frequency are passed as query
+      // params for reference; confirm with your payment provider which
+      // parameters it honors (see README).
+      const data = new FormData(form);
+      const url = new URL(checkout);
+      const amount = data.get('amount') === 'other' ? data.get('other_amount') : data.get('amount');
+      if (amount) url.searchParams.set('amount', String(amount));
+      url.searchParams.set('frequency', String(data.get('frequency') ?? 'one-time'));
+      window.location.href = url.toString();
+    });
+  }
+</script>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: center; padding-block: 72px 80px; }
+  .hero__text { flex: 1 1 560px; }
+  .hero img { flex: 0 1 360px; width: 100%; max-width: 360px; }
+  .use__title { font-size: 22px; }
+  .amounts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .amount input { position: absolute; opacity: 0; pointer-events: none; }
+  .amount span { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 76px; padding: 0 18px; border: 1.5px solid var(--bp-border-input); border-radius: var(--bp-radius); font-weight: 700; cursor: pointer; }
+  .amount input:checked + span { background: var(--bp-gold); border-color: var(--bp-gold); color: var(--bp-ink); }
+  .amount input:focus-visible + span { outline: 2px solid var(--bp-gold); outline-offset: 2px; }
+  .other-amount { margin-top: 12px; }
+  .disclosure { padding: 16px; background: var(--bp-bg); border-radius: var(--bp-radius); }
+  .metric { border-top: 3px solid var(--bp-gold); padding-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .metric__value { font: 40px/1.1 var(--bp-display); }
+</style>

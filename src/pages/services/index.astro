@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { services } from '../../data/services';
+---
+<Base title="Services" description="Six kinds of work, one approach: backend & APIs, front-end, DevOps & cloud costs, data & reporting, technical advising, and documentation & training.">
+  <section class="container head">
+    <div class="stack lede" style="--gap: 22px">
+      <Eyebrow label="Services" />
+      <h1>Software and systems your team can run.</h1>
+      <p>Six kinds of work, one approach: we start from how your organization actually operates, build what makes the biggest difference first, and hand it over with documentation and training.</p>
+    </div>
+    <span class="badge">100% commission-free recommendations</span>
+  </section>
+
+  <section class="container section section--flush-top">
+    <ul class="grid cards" style="--min: 320px">
+      {services.map((s) => (
+        <li data-reveal>
+          <a class="svc-card" href={`/services/${s.slug}`}>
+            <span class="num">{s.number}</span>
+            <h2 class="svc-card__name">{s.name}</h2>
+            <span class="svc-card__body">{s.summary}</span>
+            <span class="label" style="color: var(--bp-green-text)">{s.tags}</span>
+            <span class="svc-card__more">Learn more →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="band-panel">
+    <div class="container section split" style="--align: center">
+      <img src="/images/pip-laptop.webp" alt="" width="200" height="200" loading="lazy" class="pip" />
+      <div class="grow stack" data-reveal>
+        <h2>Not sure what you need?</h2>
+        <p class="lede">Most applications don’t name a service — they describe a problem. That’s fine. Tell us what slows your team down and we’ll sort out which kind of work fits.</p>
+        <div><a class="btn btn--primary" href="/apply">Start an application</a></div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .head { display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-end; justify-content: space-between; padding-block: 72px 56px; }
+  .cards { list-style: none; margin: 0; padding: 0; }
+  .cards li { display: flex; }
+  .svc-card { display: flex; flex-direction: column; gap: 14px; padding: 32px; width: 100%; background: var(--bp-card); border: 1px solid var(--bp-rule); border-radius: var(--bp-radius); color: var(--bp-text); text-decoration: none; min-height: 280px; transition: border-color .2s, transform .25s var(--bp-ease); }
+  .svc-card:hover { border-color: var(--bp-gold); transform: translateY(-3px); color: var(--bp-text); }
+  .svc-card__name { font-size: 26px; }
+  .svc-card__body { flex-grow: 1; }
+  .svc-card__more { font-weight: 700; color: var(--bp-green-text); }
+  .pip { width: 200px; flex: none; }
+</style>

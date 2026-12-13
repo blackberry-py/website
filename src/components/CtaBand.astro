@@ -1,0 +1,24 @@
+---
+import Eyebrow from './Eyebrow.astro';
+import { site } from '../data/site';
+---
+<section class="band-green" aria-labelledby="cta-heading">
+  <div class="container section cta">
+    <div class="stack cta__text" data-reveal>
+      <Eyebrow label="Get started" onColor />
+      <h2 id="cta-heading" class="cta__title">Ready to get started?</h2>
+      <p>Tell us how your work runs today. We’ll come to the first conversation already knowing where to start — and you’ll hear back within {site.replyTime}.</p>
+    </div>
+    <div class="stack cta__actions" style="--gap: 16px" data-reveal>
+      <a class="btn btn--gold btn--lg" href="/apply">Start an application</a>
+      <a href="/contact" class="text-link">Have questions first? Book a free discovery call →</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: center; justify-content: space-between; padding-block: 88px; }
+  .cta__text { flex: 1 1 520px; max-width: 680px; }
+  .cta__title { font-size: clamp(30px, 4vw, 40px); line-height: 1.15; }
+  .cta__actions { align-items: flex-start; }
+</style>
