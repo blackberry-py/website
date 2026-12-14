@@ -83,7 +83,7 @@ Browsers without support just load the page normally. Every script runs on each 
 | Slot | Where | What to do |
 |---|---|---|
 | **Preloader** | `src/components/Preloader.astro` (Home only) | Add `preloader.webm`, `preloader.mp4` and `preloader-poster.png` to `public/preloader/`, then set `ENABLED = true`. The first-visit-only, 2.5s max, Skip button and reduced-motion handling are already wired. |
-| **Chat widget** | Comment at the end of `src/layouts/Base.astro` | Paste the Spaceship chat embed there. Keep the bottom-right corner clear. |
+| **Chat widget** | End of `src/layouts/Base.astro` | Done: the Spaceship Thunderbolt "Pip" agent loads on every page. Keep the bottom-right corner clear. |
 | **Headshots** | `about.astro`, `index.astro` (`.person__photo`) | Replace the initials with `<img>` tags once photos exist. |
 | **Terms / Privacy** | `src/pages/terms.astro`, `privacy.astro` | Paste the updated text and remove `noindex`. |
 | **Reversed logo** | — | A light-lettering logo for dark backgrounds, from the brand SVG masters. Until then the nav uses the emblem and the footer uses the Dark Background lockup. |

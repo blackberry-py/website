@@ -50,8 +50,9 @@ const ogImage = new URL('/images/og.jpg', Astro.site);
     </main>
     <Footer />
 
-    <!-- CHAT WIDGET SLOT: paste the Spaceship chat embed (a few lines) here. Keep the
-         bottom-right corner free of other fixed elements so its launcher isn't covered. -->
+    <!-- Pip chat (Spaceship Thunderbolt agent). Its launcher sits bottom-right,
+         so keep that corner free of other fixed elements. -->
+    <script is:inline defer src="https://widget.thunderbolt.com/" data-id="893279ca67c304169a66ec0e77240df5097a7cb3ae5693a9dd2f7c2305d951cd"></script>
 
     <script>
       import '../scripts/reveal';
