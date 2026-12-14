@@ -1,43 +1,82 @@
 # Blackberry Py Development — website
 
-Static marketing site and application flow for **Blackberry-Py Development, LLC**, built with [Astro](https://docs.astro.build) 7. The output is plain HTML/CSS/JS in `dist/`, so it runs on any static host, including Spaceship.
+The marketing site and client application flow for **Blackberry-Py Development, LLC**. It's built with [Astro](https://docs.astro.build) 7 and outputs plain HTML, CSS and JS to `dist/`. Production runs in Docker (nginx behind Traefik), but `dist/` also works on any static host.
 
-- **Design:** [design canvas](https://claude.ai/artifact/Fw4fTafLYyW5uAoo6wdd9L) (dark, Pan-African theme v3)
-- **Content & rules:** `docs/BLACKBERRY-PY-SITE-SPEC.md` (sitemap, copy, application fields, policy references)
+- **Live domain:** https://blackberry-py.dev
+- **Design:** [design canvas](https://claude.ai/artifact/Fw4fTafLYyW5uAoo6wdd9L) (dark Pan-African theme, v3)
+- **Content and policy rules:** [`docs/BLACKBERRY-PY-SITE-SPEC.md`](docs/BLACKBERRY-PY-SITE-SPEC.md) covers the sitemap, copy, application fields and the BBPY policy references.
 
-## Run it
+## Contents
 
-```sh
-npm install
-cp .env.example .env    # fill in the form endpoints
-npm run dev             # http://localhost:4321
-npm run build           # type-checks (astro check), then builds to dist/
-npm run preview         # serve the built site locally
-```
+- [Quick start](#quick-start)
+- [Environment variables](#environment-variables)
+- [Deploying](#deploying)
+- [Pages](#pages)
+- [Project layout](#project-layout)
+- [Forms](#forms)
+- [Analytics](#analytics)
+- [Legal pages](#legal-pages)
+- [Page transitions and motion](#page-transitions-and-motion)
+- [Third-party scripts](#third-party-scripts)
+- [Open items](#open-items)
+- [Before you ship](#before-you-ship)
+- [Notes](#notes)
+
+## Quick start
 
 Requires Node **22.23.4+** (Astro 7's minimum).
 
-## Deploy (Spaceship or any static host)
+```sh
+npm install
+cp .env.example .env    # fill in what you need, or leave it empty for local work
+npm run dev             # http://localhost:4321, reloads on save
+npm run build           # type-checks (astro check), then builds to dist/
+npm run preview         # serves the built dist/ locally
+```
 
-1. `npm run build`
-2. Upload the **contents** of `dist/` to the web root (`public_html/` on shared hosting).
-3. Make sure the host serves `404.html` for missing pages.
+Leave the form and analytics values empty while developing. Forms then show a "not connected yet" message instead of sending, and no analytics load, so test visits don't pollute your reports.
 
-## Docker (nginx behind Traefik)
+## Environment variables
 
-The `Dockerfile` has two stages: Node builds the static site, then `nginxinc/nginx-unprivileged` serves `dist/` as a non-root user on **port 8080**. Traefik terminates TLS in front of it. The nginx config is `docker/nginx.conf`. It handles clean URLs, the 404 page, a one-year cache on hashed `/_astro/` files, gzip, basic security headers, real visitor IPs from `X-Forwarded-For`, and a `/healthz` endpoint for the container health check.
+Everything here is a `PUBLIC_` value. Astro writes it into the HTML at **build** time, so it ships to every visitor's browser. Never put a secret key in one. Changing a value means rebuilding, not just restarting the container.
 
-`PUBLIC_*` values are baked in at **build** time, so pass them as build args:
+| Variable | Used for | Dockerfile default |
+|---|---|---|
+| `PUBLIC_APPLY_ENDPOINT` | Application form POST URL (Formgrid) | empty |
+| `PUBLIC_CONTACT_ENDPOINT` | Contact / discovery-call form POST URL | empty |
+| `PUBLIC_SPONSOR_ENDPOINT` | Fund sponsorship inquiry POST URL. Falls back to the contact endpoint. | empty |
+| `PUBLIC_FUND_CHECKOUT_URL` | Hosted checkout for fund contributions (e.g. a Stripe Payment Link) | empty |
+| `PUBLIC_GTM_ID` | Google Tag Manager container | `GTM-K63G7BCF` |
+| `PUBLIC_GA_MEASUREMENT_ID` | Direct GA4 fallback. **Ignored when `PUBLIC_GTM_ID` is set.** | empty |
+
+Locally they come from `.env` (see `.env.example`). In Docker they're build args.
+
+## Deploying
+
+### Docker (production: nginx behind Traefik)
+
+The `Dockerfile` has two stages. Node builds the site, then `nginxinc/nginx-unprivileged` serves `dist/` as a non-root user on **port 8080**. Traefik terminates TLS in front of it.
 
 ```sh
 docker build -t blackberry-py-site \
-  --build-arg PUBLIC_APPLY_ENDPOINT=https://… \
-  --build-arg PUBLIC_CONTACT_ENDPOINT=https://… \
-  --build-arg PUBLIC_GTM_ID=GTM-K63G7BCF .
+  --build-arg PUBLIC_APPLY_ENDPOINT=https://forms.example/api/f/apply \
+  --build-arg PUBLIC_CONTACT_ENDPOINT=https://forms.example/api/f/contact \
+  --build-arg PUBLIC_SPONSOR_ENDPOINT=https://forms.example/api/f/sponsor \
+  --build-arg PUBLIC_FUND_CHECKOUT_URL=https://buy.stripe.com/… .
 docker run --rm -p 8080:8080 blackberry-py-site   # http://localhost:8080
 ```
 
-Example Traefik labels for the service. Match the network, entrypoint and cert resolver names to your Traefik setup:
+The GTM container is on by default. To build without analytics (a staging image, say), pass `--build-arg PUBLIC_GTM_ID=`.
+
+`docker/nginx.conf` handles:
+
+- clean URLs (`/about` serves `about/index.html`) and the 404 page
+- a one-year immutable cache on hashed `/_astro/` files, one week on images, and `no-cache` on HTML so deploys show up right away
+- gzip and basic security headers (`nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`)
+- the real visitor IP from Traefik's `X-Forwarded-For` (trusted from private ranges only)
+- `/healthz` for the container health check
+
+Example Traefik labels. Match the network, entrypoint and cert resolver names to your setup:
 
 ```yaml
 labels:
@@ -52,69 +91,93 @@ labels:
   - traefik.http.services.bbpy.loadbalancer.server.port=8080
 ```
 
-HSTS belongs at the Traefik edge, since that's where HTTPS lives, so nginx doesn't send it.
+HSTS is set at the Traefik edge, where HTTPS lives, so nginx doesn't send it.
+
+### Any static host
+
+1. Set your env values, then run `npm run build`.
+2. Upload the **contents** of `dist/` to the web root (`public_html/` on shared hosting).
+3. Make sure the host serves `404.html` for missing pages.
+
+The `/terms` and `/privacy` redirects are built as small HTML pages, so they work without any server config.
+
+## Pages
+
+| Route | File | Notes |
+|---|---|---|
+| `/` | `pages/index.astro` | Home. The only page that mounts the preloader slot. |
+| `/services` | `pages/services/index.astro` | Overview of all six services |
+| `/services/<slug>` | `pages/services/[slug].astro` | One template builds all six pages from `data/services.ts` |
+| `/sliding-scale` | `pages/sliding-scale.astro` | Fee tiers and discount ranges (BBPY-FIN-003) |
+| `/how-it-works` | `pages/how-it-works.astro` | The six-step process, through the retrospective |
+| `/about` | `pages/about.astro` | Mission, values, team |
+| `/fund` | `pages/fund.astro` | Community Technology Access Fund: contribute and sponsor |
+| `/apply` | `pages/apply/index.astro` | Multi-step application |
+| `/contact` | `pages/contact.astro` | Contact / discovery call |
+| `/terms-and-conditions` | `pages/terms-and-conditions.astro` | `/terms` redirects here |
+| `/privacy-policy` | `pages/privacy-policy.astro` | `/privacy` redirects here |
+| `/apply/received` | `pages/apply/received.astro` | Thank-you page after the application |
+| `/contact/sent` | `pages/contact/sent.astro` | Thank-you page (no-JS contact fallback) |
+| `/fund/sponsor-sent` | `pages/fund/sponsor-sent.astro` | Thank-you page (no-JS sponsor fallback) |
+| `/fund/thanks` | `pages/fund/thanks.astro` | Where the hosted checkout sends people after paying |
+| `/404` | `pages/404.astro` | Not found |
+
+The four thank-you pages and the 404 are `noindex` and left out of `sitemap-index.xml`.
 
 ## Project layout
 
 ```
 src/
-  data/          site.ts, services.ts, tiers.ts — all copy that repeats lives here
-  layouts/       Base.astro — <head>, nav, footer, preloader + chat slots
-  components/    Nav, Footer, Eyebrow, CtaBand, TierCards, Preloader
-  pages/         one file per route; services/[slug].astro builds all 6 service pages
-  scripts/       apply.ts (application), simple-form.ts (contact/sponsor), reveal.ts
-  styles/        global.css — tokens, base, components, motion
-public/images/   logos, emblem, Pip, social image
+  data/          site.ts, services.ts, tiers.ts: all copy that repeats across pages
+  layouts/       Base.astro: <head>, analytics, nav, footer, preloader and chat
+  components/    Nav, Footer, Eyebrow, CtaBand, TierCards, Preloader,
+                 ThankYou (thank-you page shell), LegalPage (legal page shell),
+                 Analytics (GTM / GA4 loader)
+  pages/         one file per route (see Pages)
+  scripts/       apply.ts      application steps, validation, autosave, submit
+                 simple-form.ts contact and sponsor forms
+                 payload.ts     shapes form data before sending
+                 track.ts       analytics events (generate_lead)
+                 reveal.ts      scroll-in animations
+  styles/        global.css: design tokens, base, components, motion
+public/images/   logos, emblem, Pip, headshots, social share image (og.jpg)
+docker/          nginx.conf
+docs/            site spec and design handoff
 ```
 
-To change a service, tier, step or address, edit `src/data/*`. Every page that uses it updates.
-
-## How the page transitions work
-
-They're **native cross-document View Transitions**: there's no client-side router. In `global.css`:
-
-- `@view-transition { navigation: auto; }` asks the browser to animate between same-origin page loads.
-- `::view-transition-old(root)` fades the old page out (220ms) and `::view-transition-new(root)` fades and lifts the new page in (620ms).
-- `.site-header { view-transition-name: site-header; }` gives the header its own layer, so it stays put while the content changes.
-
-Browsers without support just load the page normally. Every script runs on each load as usual, so no `astro:page-load` listeners are needed. Sections also fade up once as they scroll into view (`[data-reveal]` + `src/scripts/reveal.ts`). That only happens after `<html class="js">` is set, so content is never hidden when JS is off. All motion is disabled under `prefers-reduced-motion`.
-
-## Slots left open
-
-| Slot | Where | What to do |
-|---|---|---|
-| **Preloader** | `src/components/Preloader.astro` (Home only) | Add `preloader.webm`, `preloader.mp4` and `preloader-poster.png` to `public/preloader/`, then set `ENABLED = true`. The first-visit-only, 2.5s max, Skip button and reduced-motion handling are already wired. |
-| **Chat widget** | End of `src/layouts/Base.astro` | Done: the Spaceship Thunderbolt "Pip" agent loads on every page. Keep the bottom-right corner clear. |
-| **Headshots** | `about.astro`, `index.astro` (`.person__photo`) | Terry's is in (`team-terry-brooks-headshot.webp`, a 360px head-and-shoulders crop of `team-terry-brooks.webp`). LaShawn still shows initials: add a square photo to `public/images/` and swap the `LH` div for an `<img class="person__photo">` like Terry's. |
-| **Reversed logo** | — | A light-lettering logo for dark backgrounds, from the brand SVG masters. Until then the nav uses the emblem and the footer uses the Dark Background lockup. |
+To change a service, tier, step, the address or the reply time, edit `src/data/*`. Every page that uses it updates.
 
 ## Forms
 
-All endpoints come from `.env` (see `.env.example`). They're `PUBLIC_` values that ship to the browser, so use the public endpoint URL your form service gives you, never a secret API key. If you route through SendGrid, put a small server-side function in front of it that holds the key.
+All three forms work with or without JavaScript:
 
-| Form | Env var | Notes |
+- **With JS (almost everyone):** the form validates on the page and sends with `fetch` and `Accept: application/json`. The application then moves to `/apply/received`. Contact and sponsorship show a success message in place.
+- **Without JS:** the browser does a normal form post, and Formgrid redirects to the URL set on that form (below).
+
+| Form | Env var | Formgrid redirect URL |
 |---|---|---|
-| Application `/apply` | `PUBLIC_APPLY_ENDPOINT` | `multipart/form-data` POST with `Accept: application/json`. On a 2xx response the visitor goes to `/apply/received`. |
-| Contact `/contact` | `PUBLIC_CONTACT_ENDPOINT` | |
-| Sponsorship `/fund#sponsor` | `PUBLIC_SPONSOR_ENDPOINT` | Falls back to the contact endpoint if empty. |
-| Analytics (every page) | `PUBLIC_GTM_ID` | Google Tag Manager container (`GTM-K63G7BCF`, the Dockerfile default). GA4 (`G-JDZQZJY1NL`) is configured inside GTM, not in site code. Successful application, contact and sponsorship submissions push `generate_lead` with `lead_source` = `application` / `contact` / `sponsorship` (`src/scripts/track.ts`). `PUBLIC_GA_MEASUREMENT_ID` loads GA4 directly instead, only when no GTM ID is set. Disclosed in the Privacy Policy §4. |
-| Contributions `/fund#contribute` | `PUBLIC_FUND_CHECKOUT_URL` | Redirects to hosted checkout with `?amount=&frequency=` appended. **Check which query parameters your payment provider honors** and adjust `fund.astro`. The site never collects card details. |
+| Application `/apply` | `PUBLIC_APPLY_ENDPOINT` | `https://blackberry-py.dev/apply/received` |
+| Contact `/contact` | `PUBLIC_CONTACT_ENDPOINT` | `https://blackberry-py.dev/contact/sent` |
+| Sponsorship `/fund#sponsor` | `PUBLIC_SPONSOR_ENDPOINT` | `https://blackberry-py.dev/fund/sponsor-sent` |
 
-**Redirect URLs (no-JavaScript fallback).** With JS on, forms send in the background and get JSON back, so no redirect happens. Without JS the browser does a normal form post, and Formgrid redirects to the URL set on each form. Set these as full URLs on your domain:
+**Contributions** (`/fund#contribute`) don't go through Formgrid. They redirect to `PUBLIC_FUND_CHECKOUT_URL` with `?amount=&frequency=` appended. Check which query parameters your payment provider actually honors and adjust `fund.astro` to match. Set the provider's after-payment success URL to `https://blackberry-py.dev/fund/thanks`. The site never sees card details.
 
-| Form | Formgrid redirect URL |
-|---|---|
-| Apply | `https://<domain>/apply/received` |
-| Contact | `https://<domain>/contact/sent` |
-| Sponsor | `https://<domain>/fund/sponsor-sent` |
+### Formgrid (self-hosted) setup
 
-Set your hosted checkout's after-payment success URL to `https://<domain>/fund/thanks`.
+For each of the three forms:
 
-Every form has a hidden spam-trap field named `honeypot`, which is the name Formgrid checks. Formgrid silently drops any submission where it's filled in. Before sending, `src/scripts/payload.ts` joins checkbox groups into one comma-separated value and leaves out empty optional fields.
+- Add `blackberry-py.dev` (and `www.` if you use it) to **Allowed Domains**, or the browser blocks the background send (CORS).
+- Set the **redirect URL** from the table above.
+- Leave spam protection on. Every form has a hidden trap field named `honeypot`, the name Formgrid checks, and anything that fills it in is dropped silently.
+- For the application, make the notification subject start with **[Safeguards review]** when `requires_additional_safeguards` is `true` (see below).
+
+Formgrid rate-limits by IP. Behind Traefik, make sure it reads the visitor's IP from `X-Forwarded-For` and not Traefik's own address, or every visitor shares one limit.
+
+Before sending, `src/scripts/payload.ts` joins checkbox groups into one comma-separated value, leaves out empty optional fields, and always includes `honeypot`.
 
 ### Application fields
 
-Field names match the spec, §8. Checkbox groups arrive as one comma-separated value (for example `services=backend-apis, not_sure`). Empty optional fields aren't sent.
+Field names match the spec, §8. Checkbox groups arrive as one comma-separated value (for example `services=backend-apis, not_sure`).
 
 - **Step 1:** `org_name`*, `org_url`, `org_type`*, `org_type_other`, `org_mission`*, `org_community`*, `org_location`*, `staff_count`*, `volunteer_count`
 - **Step 2:** `contact_name`*, `contact_role`*, `contact_email`*, `contact_phone`, `contact_pref`*, `contact_times[]`, `decision_maker`*, `decision_maker_role`
@@ -127,11 +190,97 @@ Field names match the spec, §8. Checkbox groups arrive as one comma-separated v
 
 \* = required. Conditional fields are disabled while hidden, so they aren't sent.
 
-**Safeguards flag:** `requires_additional_safeguards` is `true` when `data_types` includes health care or government data, or `funding_sources` includes federal or state funding. Configure the notification email so it starts with **[Safeguards review]** when it's true. The applicant never sees the flag. They only see the reassurance note.
+**Safeguards flag.** `requires_additional_safeguards` is `true` when `data_types` includes health care or government data, or `funding_sources` includes federal or state funding. This doesn't reject anyone: it marks the application for extra safeguards. The applicant never sees the flag, only a reassurance note.
 
-**Saved on this device:** answers are kept in `localStorage` (`bp-apply-v1`) as the visitor types and cleared after a successful submit. Consent boxes and the honeypot are never saved.
+**Saved on this device.** Answers are kept in `localStorage` (`bp-apply-v1`) as the visitor types, so they can leave and come back, and are cleared after a successful submit. Consent boxes and the honeypot are never saved.
+
+## Analytics
+
+Google Tag Manager loads on every page through `src/components/Analytics.astro`, using Google's official container snippet in `<head>` plus the `<noscript>` iframe after `<body>`. GA4 (`G-JDZQZJY1NL`, stream "Blackberry-Py Site") is configured **inside GTM**, not in the site code. Never set both `PUBLIC_GTM_ID` and `PUBLIC_GA_MEASUREMENT_ID` expecting both to load: the component ignores the GA ID whenever a GTM ID is set, so page views aren't counted twice.
+
+Every navigation is a full page load (see transitions), so GTM's normal page-view trigger covers every page. No route-change code is needed.
+
+**Lead events.** After a successful submission, `src/scripts/track.ts` pushes this to the data layer:
+
+```js
+{ event: 'generate_lead', lead_source: 'application' | 'contact' | 'sponsorship' }
+```
+
+The application waits for GTM to confirm (`eventCallback`) before moving to the thank-you page, capped at one second, so an ad blocker can never stall a visitor.
+
+**GTM container setup:**
+
+1. **Tags → New → Google tag.** Tag ID `G-JDZQZJY1NL`, trigger **Initialization – All Pages**.
+2. **Variables → New → Data Layer Variable.** Name `lead_source`.
+3. **Triggers → New → Custom Event.** Event name `generate_lead`.
+4. **Tags → New → Google Analytics: GA4 Event.** Measurement ID `G-JDZQZJY1NL`, event name `generate_lead`, parameter `lead_source` = the variable from step 2, trigger from step 3.
+5. Test with **Preview** against the live site, then **Submit** to publish.
+6. In GA4, go to **Admin → Key events** and add `generate_lead`.
+
+To add another event, call `track('event_name', { ...params })` from `src/scripts/track.ts`. It works in both GTM and direct-GA4 mode, and does nothing when analytics is off.
+
+## Legal pages
+
+`/terms-and-conditions` and `/privacy-policy` share `src/components/LegalPage.astro`. It renders the "Legal" eyebrow, the title, the effective date, an "On this page" list (sticky beside the text on desktop, collapsible on mobile) and a link to the other document.
+
+To update a policy:
+
+1. Edit the text in the page file. Each section is an `<h2 id="…">` followed by paragraphs.
+2. If you add, remove or rename a section, update the `toc` array at the top of the file to match the `id`s.
+3. Change `effective="YYYY-MM-DD"`.
+
+The text was ported word for word from the December 5, 2026 versions. The Privacy Policy's Google Analytics disclosure (§4) now matches the site. These still aren't disclosed and need a decision:
+
+- The Pip chat widget (Spaceship Thunderbolt) receives whatever visitors type into it.
+- The application saves answers in the browser (`localStorage`) so visitors can resume.
+- §3 mentions payment providers in general without naming the fund checkout provider.
+
+## Page transitions and motion
+
+They're **native cross-document View Transitions**, so there's no client-side router. In `global.css`:
+
+- `@view-transition { navigation: auto; }` asks the browser to animate between same-origin page loads.
+- `::view-transition-old(root)` fades the old page out (220ms), and `::view-transition-new(root)` fades and lifts the new page in (620ms).
+- `.site-header { view-transition-name: site-header; }` gives the header its own layer, so it stays put while the content changes.
+
+Browsers without support just load the page normally. Every script runs on each load as usual, so no `astro:page-load` listeners are needed.
+
+Sections fade up once as they scroll into view (`[data-reveal]` + `src/scripts/reveal.ts`). That only happens after `<html class="js">` is set, so content is never hidden when JS is off. All motion is turned off under `prefers-reduced-motion`.
+
+## Third-party scripts
+
+Only two outside scripts load, both from `src/layouts/Base.astro`:
+
+| Script | Host | Purpose |
+|---|---|---|
+| Google Tag Manager | `www.googletagmanager.com` (and whatever tags GTM loads, e.g. `google-analytics.com`) | Analytics |
+| Pip chat (Spaceship Thunderbolt) | `widget.thunderbolt.com` | Chat agent, launcher bottom-right. Keep that corner free of other fixed elements. |
+
+There's no Content-Security-Policy header yet. If you add one in `nginx.conf`, allow both hosts above.
+
+## Open items
+
+| Item | Where | What to do |
+|---|---|---|
+| **Preloader** | `src/components/Preloader.astro` (home only) | Add `preloader.webm`, `preloader.mp4` and `preloader-poster.png` to `public/preloader/`, then set `ENABLED = true`. First-visit-only, a 2.5s cap, the Skip button and reduced-motion handling are already wired. |
+| **LaShawn's headshot** | `about.astro`, `index.astro` (`.person__photo`) | Terry's is in (`team-terry-brooks-headshot.webp`, a 360px head-and-shoulders crop of `team-terry-brooks.webp`). Add a square photo of LaShawn to `public/images/` and swap the `LH` div for an `<img class="person__photo">` like Terry's. |
+| **Reversed logo** | Nav, footer | A light-lettering logo for dark backgrounds, from the brand SVG masters. Until then the nav uses the emblem and the footer uses the Dark Background lockup. |
+| **Form endpoints** | `.env` / build args | Add the three Formgrid URLs and the checkout URL. |
+| **Checkout parameters** | `pages/fund.astro` | Confirm which query parameters the payment provider accepts. |
+| **Privacy disclosures** | `pages/privacy-policy.astro` | See [Legal pages](#legal-pages). |
+
+## Before you ship
+
+- [ ] `npm run build` passes (it runs `astro check` first, so type errors fail the build).
+- [ ] Every page loads at desktop and phone widths, with no console errors and no sideways scrolling.
+- [ ] Each form submits to its real Formgrid endpoint, and the notification email arrives (try one application with health care data to check the **[Safeguards review]** subject).
+- [ ] Turn JavaScript off and submit each form once: you should land on its thank-you page.
+- [ ] A test contribution goes through checkout and comes back to `/fund/thanks`.
+- [ ] In GTM **Preview**, page views fire on every page, and `generate_lead` fires with the right `lead_source` for each form.
+- [ ] `/terms` and `/privacy` redirect to the full legal pages.
 
 ## Notes
 
 - `npm audit` reports moderate advisories in `svgo` (a build-time dependency of Astro). It doesn't ship in the static output. Update Astro when a patched release lands.
-- Fonts are self-hosted through Fontsource (Nunito Sans as the Avenir Next fallback, JetBrains Mono as the Menlo fallback). Georgia is a system font.
+- Fonts are self-hosted through Fontsource: Nunito Sans stands in for Avenir Next and JetBrains Mono for Menlo. Georgia is a system font.
+- Changing the production domain? Update `site` in `astro.config.mjs` (it drives canonical URLs, social tags and the sitemap), the Formgrid redirect URLs, the checkout success URL and the GA4 stream URL.
