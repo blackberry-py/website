@@ -85,7 +85,7 @@ Browsers without support just load the page normally. Every script runs on each 
 |---|---|---|
 | **Preloader** | `src/components/Preloader.astro` (Home only) | Add `preloader.webm`, `preloader.mp4` and `preloader-poster.png` to `public/preloader/`, then set `ENABLED = true`. The first-visit-only, 2.5s max, Skip button and reduced-motion handling are already wired. |
 | **Chat widget** | End of `src/layouts/Base.astro` | Done: the Spaceship Thunderbolt "Pip" agent loads on every page. Keep the bottom-right corner clear. |
-| **Headshots** | `about.astro`, `index.astro` (`.person__photo`) | Replace the initials with `<img>` tags once photos exist. |
+| **Headshots** | `about.astro`, `index.astro` (`.person__photo`) | Terry's is in (`team-terry-brooks-headshot.webp`, a 360px head-and-shoulders crop of `team-terry-brooks.webp`). LaShawn still shows initials: add a square photo to `public/images/` and swap the `LH` div for an `<img class="person__photo">` like Terry's. |
 | **Reversed logo** | — | A light-lettering logo for dark backgrounds, from the brand SVG masters. Until then the nav uses the emblem and the footer uses the Dark Background lockup. |
 
 ## Forms

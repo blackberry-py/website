@@ -51,7 +51,7 @@ const values = [
       <Eyebrow label="03 / The team" />
       <div class="grid" style="--min: 480px">
         <article class="card stack" style="--gap: 16px" data-reveal>
-          <div class="person"><div class="person__photo" aria-hidden="true">TB</div><div class="stack" style="--gap: 6px"><h2 class="person__name">Terry A. Brooks, Jr.</h2><span class="label" style="color: var(--bp-green-text)">Founder, Chief Social Technologist</span></div></div>
+          <div class="person"><img class="person__photo" src="/images/team-terry-brooks-headshot.webp" alt="Headshot of Terry A. Brooks, Jr." width="360" height="360" loading="lazy" decoding="async" /><div class="stack" style="--gap: 6px"><h2 class="person__name">Terry A. Brooks, Jr.</h2><span class="label" style="color: var(--bp-green-text)">Founder, Chief Social Technologist</span></div></div>
           <p>Terry has seen technology from both sides of the access gap. Supporting enterprise platforms, he’s watched good systems automate routine work, turn data into decisions, and give staff time back for the people they serve. Working inside community organizations, he’s lived the other side: the same work running on spreadsheets, workarounds, and tools priced for someone else’s budget, or on systems an outside consultant built that no one on staff can maintain. As Chief Social Technologist, Terry leads Blackberry Py’s technical work, building technology that fits each organization’s budget and that its own team can run.</p>
         </article>
         <article class="card stack" style="--gap: 16px" data-reveal>
@@ -85,5 +85,6 @@ const values = [
   .value__text { font: 21px/1.3 var(--bp-display); }
   .person { display: flex; gap: 20px; align-items: center; }
   .person__photo { width: 120px; height: 120px; flex: none; border-radius: var(--bp-radius); background: var(--bp-panel); display: grid; place-items: center; font: 32px var(--bp-display); color: var(--bp-gold); }
+  img.person__photo { object-fit: cover; border: 1px solid var(--bp-rule); }
   .person__name { font-size: 24px; }
 </style>

@@ -140,7 +140,7 @@ const promises = [
       </div>
       <div class="grid" style="--min: 320px">
         <article class="card person" data-reveal>
-          <div class="person__photo" aria-hidden="true">TB</div>
+          <img class="person__photo" src="/images/team-terry-brooks-headshot.webp" alt="Headshot of Terry A. Brooks, Jr." width="360" height="360" loading="lazy" decoding="async" />
           <div class="stack" style="--gap: 6px">
             <h3>Terry A. Brooks, Jr.</h3>
             <span class="label" style="color: var(--bp-green-text)">Founder, Chief Social Technologist</span>
@@ -192,4 +192,5 @@ const promises = [
   .steps { list-style: none; margin: 0; padding: 0; }
   .person { display: flex; gap: 24px; align-items: flex-start; }
   .person__photo { width: 112px; height: 112px; flex: none; border-radius: var(--bp-radius); background: var(--bp-panel); display: grid; place-items: center; font: 400 32px var(--bp-display); color: var(--bp-gold); }
+  img.person__photo { object-fit: cover; border: 1px solid var(--bp-rule); }
 </style>
