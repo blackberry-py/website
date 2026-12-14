@@ -9,4 +9,9 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   integrations: [sitemap()],
+  // Short and old URLs for the legal pages.
+  redirects: {
+    '/terms': '/terms-and-conditions',
+    '/privacy': '/privacy-policy',
+  },
 });

@@ -1,0 +1,67 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+
+const toc = [
+  { id: 'scope-and-acceptance', label: 'Scope and acceptance' },
+  { id: 'project-agreements-and-changes', label: 'Project agreements and changes' },
+  { id: 'fees-payment-and-refunds', label: 'Fees, payment, and refunds' },
+  { id: 'delivery-review-and-support', label: 'Delivery, review, and support' },
+  { id: 'ownership-and-licensing', label: 'Ownership and licensing' },
+  { id: 'confidentiality-and-project-data', label: 'Confidentiality and project data' },
+  { id: 'website-use-and-third-party-services', label: 'Website use and third-party services' },
+  { id: 'warranties-and-liability', label: 'Warranties and liability' },
+  { id: 'suspension-and-termination', label: 'Suspension and termination' },
+  { id: 'governing-law-and-updates', label: 'Governing law and updates' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+<LegalPage
+  title="Terms & Conditions"
+  description="Terms for using the Blackberry-Py Development LLC website and for its software development and technology consulting services."
+  effective="2026-12-05"
+  toc={toc}
+  related={{ href: '/privacy-policy', label: 'Privacy Policy' }}
+>
+  <h2 id="scope-and-acceptance">1. Scope and acceptance</h2>
+  <p>These Terms govern your use of our public website (the “Website”). They also apply to custom software development, technology consulting, and related services when a signed project agreement incorporates them. “We,” “us,” and “Blackberry-Py” mean Blackberry-Py Development LLC. “You” means the Website user or the client identified in the project agreement, as applicable.</p>
+  <p>By accessing or using the Website, you agree to these Terms as they apply to the Website. If you do not agree, do not use the Website. If you accept on behalf of an organization, you confirm that you have authority to bind it. You must be at least 18 and able to enter into a contract to purchase services. Requesting a quote or discussing a project creates no obligation to start work or pay fees.</p>
+
+  <h2 id="project-agreements-and-changes">2. Project agreements and changes</h2>
+  <p>Before work begins, we and the client will sign a project agreement, such as a proposal or statement of work. It should identify the scope, deliverables, fees, invoice schedule, dependencies, milestones, acceptance criteria, and any included support. Electronic signatures may be used where permitted by law. If these Terms conflict with a signed project agreement, the project agreement controls for that project. A signed data processing agreement controls for the personal data processing it covers.</p>
+  <p>Both parties must approve changes to scope, price, or timing in writing before the affected work proceeds. The client will provide agreed materials, access, decisions, and feedback on time. If these dependencies are delayed, we will explain the impact and propose revised dates. Any resulting price change requires written approval.</p>
+
+  <h2 id="fees-payment-and-refunds">3. Fees, payment, and refunds</h2>
+  <p>The project agreement sets rates, deposits, billing milestones, and any sliding-scale pricing. Invoices are due within 30 calendar days of the invoice date unless the project agreement states otherwise. The client pays applicable transaction taxes and preapproved expenses disclosed for the project. We may pause the affected work after written notice if an undisputed payment is overdue. The client should identify any disputed invoice items promptly and pay the undisputed portion when due.</p>
+  <p>Deposits are credited against amounts due. On cancellation or termination, we will reconcile payments against fees earned for work performed and preapproved costs the client is responsible for under the project agreement. We will return any remaining prepaid balance after reconciliation. Any different cancellation or refund terms must be stated in the signed project agreement and remain subject to applicable law.</p>
+
+  <h2 id="delivery-review-and-support">4. Delivery, review, and support</h2>
+  <p>The client will review deliverables against the agreed acceptance criteria within the review period in the project agreement and identify any material discrepancies in writing. We will correct material failures to meet the agreed criteria and resubmit the affected deliverable for review. Where the project agreement does not set a review period, the parties will agree on a reasonable review schedule. Delivery of source code, repository access, deployment, hosting, training, maintenance, security updates, and ongoing support is included only to the extent specified in the project agreement.</p>
+
+  <h2 id="ownership-and-licensing">5. Ownership and licensing</h2>
+  <p>The client retains its ownership of materials, data, and systems it provides. The client authorizes us and our approved service providers to use those materials and access those systems as needed to perform the agreed work. The client confirms it has the rights and permissions needed to grant that access and use.</p>
+  <p>Unless the project agreement provides otherwise, we assign to the client, effective upon full payment of the applicable project fees, the intellectual property rights we own in the final deliverables specifically identified in that agreement and created for the client. We will sign reasonable documents to confirm the transfer. Drafts, working files, and development tools remain ours unless expressly included. Before full payment, the client may use the deliverables for review and testing unless the project agreement permits broader use.</p>
+  <p>We retain rights in our preexisting and independently developed code, tools, templates, libraries, methods, and reusable components. After full payment, the client receives a perpetual, worldwide, royalty-free, nonexclusive license to use those materials as incorporated in the deliverables and to copy, modify, and deploy them as needed to operate, maintain, and distribute the deliverables for the agreed purpose. The client may permit its service providers to exercise those rights on its behalf and may transfer the license with the deliverables to a successor to the applicable business. The license excludes standalone resale or distribution of our reusable materials. Third-party and open-source components remain subject to their own licenses. We will identify material third-party components and applicable license terms in the delivery documentation.</p>
+
+  <h2 id="confidentiality-and-project-data">6. Confidentiality and project data</h2>
+  <p>Each party will protect nonpublic information disclosed for a project that is marked confidential or should reasonably be understood as confidential. Each party will use it only for the project and share it only with people who need it for that purpose and are bound by confidentiality duties. This obligation excludes information that becomes public without breach, was lawfully known before disclosure, is received lawfully without a duty of confidentiality, or is independently developed. A party may disclose information as legally required and will give advance notice where lawful and practicable.</p>
+  <p>Before providing regulated or sensitive data for a project, the client must disclose the relevant requirements and obtain our written agreement on how it will be handled. For personal data we process on the client’s behalf, the parties will sign a data processing agreement where required by law or the project agreement. Please use the agreed secure channels for credentials and project data. We describe our handling of Website inquiries and our own business records in the <a href="/privacy-policy">Privacy Policy</a>.</p>
+
+  <h2 id="website-use-and-third-party-services">7. Website use and third-party services</h2>
+  <p>You may use the Website for lawful purposes and view or copy its content for personal reference or to evaluate our services. Website content and branding belong to us or our licensors. Obtain permission for other uses. Do not interfere with the Website, attempt unauthorized access, submit unlawful or malicious content, or misrepresent your identity or authority. We may restrict access to protect the Website or others from misuse.</p>
+  <p>Third-party websites, hosting platforms, APIs, and other services may have their own terms, charges, and availability. The project agreement sets out any responsibilities we accept for selecting, configuring, or supporting them.</p>
+
+  <h2 id="warranties-and-liability">8. Warranties and liability</h2>
+  <p>We will perform agreed services with reasonable skill and care and honor any additional warranties in the project agreement. Website content is provided for general information. To the extent permitted by law, the Website is provided as available and without implied warranties. We do not promise uninterrupted Website access or particular business results from a project.</p>
+  <p>To the extent permitted by law, neither party is liable to the other for indirect, incidental, special, or consequential damages arising from these Terms. Each party’s total liability for claims arising from a project is limited to the fees paid or payable under the affected project agreement, unless that agreement sets a different limit. Our total liability for claims arising solely from use of the free Website is limited to $100. These exclusions and limits do not apply to payment or refund obligations, fraud, willful misconduct, gross negligence, or liability that applicable law does not allow the parties to limit. These Terms preserve all nonwaivable consumer rights and remedies.</p>
+
+  <h2 id="suspension-and-termination">9. Suspension and termination</h2>
+  <p>Except where the project agreement provides otherwise, either party may terminate an affected project if the other materially breaches the agreement and fails to correct the breach within 15 calendar days after receiving written notice. We may immediately suspend only the affected work if reasonably needed to address a serious security or legal risk, and will give prompt notice where lawful and practicable. We will resume suspended work when the grounds for suspension are resolved.</p>
+  <p>On termination, we will reconcile payments under Section 3 and provide completed deliverables the client has paid for, subject to the project agreement and Section 5. Each party will return or securely delete the other’s confidential information on request, subject to legal retention duties and protected backup copies that expire in the ordinary course. Terms governing accrued payments and refunds, ownership and licenses, confidentiality, liability, and dispute resolution continue to apply after termination.</p>
+
+  <h2 id="governing-law-and-updates">10. Governing law and updates</h2>
+  <p>Kentucky law governs these Terms, subject to any mandatory protections that apply where you live. Unless the project agreement or applicable law provides otherwise, disputes will be heard in a state court in Fayette County, Kentucky, or a federal court with jurisdiction serving that county. If one provision is unenforceable, the remaining provisions continue to apply to the extent permitted by law.</p>
+  <p>We may update the Website terms by posting a revised version with a new effective date. We will seek renewed agreement when required by law. Changes to Website terms apply prospectively and do not amend an existing project agreement without both parties’ written agreement.</p>
+
+  <h2 id="contact">11. Contact</h2>
+  <address>Blackberry-Py Development LLC<br />271 W. Short St., Ste. 410 #3270<br />Lexington, Kentucky 40507, United States<br /><a href="mailto:contact@blackberry-py.dev">contact@blackberry-py.dev</a></address>
+</LegalPage>

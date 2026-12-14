@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from './Eyebrow.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** ISO date, e.g. 2026-12-05 */
+  effective: string;
+  toc: { id: string; label: string }[];
+  related: { href: string; label: string };
+}
+const { title, description, effective, toc, related } = Astro.props;
+const effectiveLabel = new Date(`${effective}T12:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+<Base title={title} description={description}>
+  <section class="container legal-head stack" style="--gap: 18px">
+    <Eyebrow label="Legal" />
+    <h1>{title}</h1>
+    <p class="muted">Blackberry-Py Development LLC · Effective <time datetime={effective}>{effectiveLabel}</time></p>
+  </section>
+
+  <div class="container legal-wrap">
+    <aside class="toc toc--side">
+      <nav aria-label="On this page">
+        <p class="label toc__title">On this page</p>
+        <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ol>
+      </nav>
+    </aside>
+
+    <article class="legal">
+      <details class="toc toc--inline">
+        <summary>On this page</summary>
+        <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ol>
+      </details>
+      <slot />
+      <p class="legal__related">Related: <a href={related.href}>{related.label}</a></p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .legal-head { padding-block: 72px 40px; border-bottom: 1px solid var(--bp-rule); }
+  .legal-wrap { display: flex; gap: 56px; align-items: flex-start; padding-block: 48px 96px; }
+
+  .toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: toc; }
+  .toc li { counter-increment: toc; }
+  .toc a { display: flex; gap: 10px; padding: 8px 0; color: var(--bp-text-muted); text-decoration: none; font-size: 15px; line-height: 1.35; }
+  .toc a::before { content: counter(toc, decimal-leading-zero); font: 500 12px/1.6 var(--bp-mono); color: var(--bp-gold); }
+  .toc a:hover { color: var(--bp-gold); }
+  .toc--side { flex: 0 0 260px; position: sticky; top: 110px; }
+  .toc__title { color: var(--bp-gold); margin-bottom: 10px; }
+  .toc--inline { display: none; background: var(--bp-panel); border-radius: var(--bp-radius); padding: 14px 18px; margin-bottom: 32px; }
+  .toc--inline summary { cursor: pointer; font-weight: 700; }
+  .toc--inline ol { margin-top: 10px; }
+
+  .legal { flex: 1 1 0; min-width: 0; max-width: 760px; }
+  .legal :global(h2) { font-size: 26px; line-height: 1.25; margin: 48px 0 16px; padding-top: 20px; border-top: 1px solid var(--bp-rule); scroll-margin-top: 110px; }
+  .legal .toc--inline + :global(h2) { margin-top: 0; padding-top: 0; border-top: 0; }
+  .legal :global(p) { margin: 0 0 16px; }
+  .legal :global(strong) { color: var(--bp-text); }
+  .legal :global(address) { font-style: normal; margin: 8px 0 24px; padding: 18px 20px; background: var(--bp-panel); border-radius: var(--bp-radius); }
+  .legal__related { margin-top: 40px !important; padding-top: 20px; border-top: 1px solid var(--bp-rule); }
+
+  @media (max-width: 960px) {
+    .toc--side { display: none; }
+    .toc--inline { display: block; }
+  }
+</style>

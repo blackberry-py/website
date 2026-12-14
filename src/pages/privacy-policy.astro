@@ -1,0 +1,55 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+
+const toc = [
+  { id: 'information-we-collect', label: 'Information we collect' },
+  { id: 'how-we-use-information', label: 'How we use information' },
+  { id: 'who-receives-information', label: 'Who receives information' },
+  { id: 'cookies-and-similar-technologies', label: 'Cookies and similar technologies' },
+  { id: 'retention-and-security', label: 'Retention and security' },
+  { id: 'privacy-rights-and-requests', label: 'Privacy rights and requests' },
+  { id: 'childrens-privacy', label: 'Children’s privacy' },
+  { id: 'changes-and-contact', label: 'Changes and contact' },
+];
+---
+<LegalPage
+  title="Privacy Policy"
+  description="How Blackberry-Py Development LLC handles personal information from website visitors, inquiries, and clients."
+  effective="2026-12-05"
+  toc={toc}
+  related={{ href: '/terms-and-conditions', label: 'General Terms and Conditions' }}
+>
+  <p>Blackberry-Py Development LLC (“we” or “us”) explains here how we handle personal information when you visit our public website, contact us, request a quote, or work with us as a client or client representative. This policy covers information we handle for our own business purposes. When we process personal information on a client’s instructions while delivering a project, the client’s privacy notice and our agreement with the client govern that processing. Contact the client directly with questions or requests about that information.</p>
+
+  <h2 id="information-we-collect">1. Information we collect</h2>
+  <p><strong>Contact and inquiry information.</strong> We collect information you provide, such as your name, email address, organization, and the contents of forms, emails, calls, or support requests. If you ask for sliding-scale pricing, we collect the information you choose to provide for that request. Please send only what we ask for and keep sensitive documents out of public forms and ordinary email.</p>
+  <p><strong>Client and billing information.</strong> We collect business contact details, project correspondence, signed agreements, invoice details, and transaction records as part of delivering and billing for services. When we offer payment through a payment provider, you enter payment details with that provider. We may receive billing information and the payment status or transaction reference.</p>
+  <p><strong>Website and device information.</strong> Our website, hosting provider, and analytics provider may automatically receive IP addresses, browser and device information, requested pages, timestamps, referring pages, and error or security logs. We may also receive information from people who refer you to us, client representatives who identify you as a project contact, and providers that supply payment or scheduling information.</p>
+
+  <h2 id="how-we-use-information">2. How we use information</h2>
+  <p>We use information to respond to inquiries, prepare quotes, consider sliding-scale requests, schedule meetings, provide and support services, manage contracts, and bill and collect payments. We use website information to operate and troubleshoot the site, protect it from abuse, and understand its performance and how visitors use it. We also use relevant records to maintain our accounts, resolve disputes, protect our rights, and meet legal obligations. If you receive marketing emails from us, you can unsubscribe using the link in the email or by contacting us. We may still send service and billing messages relevant to your project.</p>
+
+  <h2 id="who-receives-information">3. Who receives information</h2>
+  <p><strong>Service providers and contractors.</strong> We may share contact details, communications, and relevant technical data with providers that host the website, measure how it is used, deliver email, handle scheduling, store files, or help us deliver client work. Billing and payment providers receive the contact, invoice, and transaction details needed to handle payments. These recipients receive information for the services they provide.</p>
+  <p><strong>Professional advice, legal matters, and business transfers.</strong> We may share relevant contact, contract, billing, or technical records with professional advisers, authorities, or other parties when reasonably necessary to get advice, comply with law, investigate fraud, or protect rights or safety. If the business is sold, merged, financed, or reorganized, relevant records may be shared with parties to the transaction subject to appropriate safeguards.</p>
+  <p>We do not sell personal information, share it for cross-context behavioral advertising, use it for targeted advertising, or use profiling to make decisions with legal or similarly significant effects.</p>
+
+  <h2 id="cookies-and-similar-technologies">4. Cookies and similar technologies</h2>
+  <p>Our website may use cookies or similar technologies for essential functions, such as keeping the site secure or remembering a setting you select. We also use analytics cookies, as described below. Your browser lets you block or clear cookies. Blocking essential cookies can affect some website features.</p>
+  <p><strong>Analytics.</strong> We use Google Analytics to understand how visitors find and use our website, such as which pages are viewed, how visitors arrive, and general device, browser, and approximate location information. Google Analytics uses cookies to collect this information and sends it to Google, which processes it to provide reports to us. We use these reports only to operate and improve the website, not for advertising. You can block or clear cookies in your browser, or install the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics Opt-out Browser Add-on</a>, which stops Google Analytics from measuring your visits. To learn how Google uses this information, see <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses information from sites or apps that use our services</a>.</p>
+
+  <h2 id="retention-and-security">5. Retention and security</h2>
+  <p>We keep personal information for as long as reasonably needed for the purposes described in this policy. We consider the type of information, the time needed to support a project or respond to a request, recordkeeping duties, and any need to resolve a dispute or enforce an agreement. When information is no longer needed, we delete or de-identify it, subject to lawful retention and ordinary backup cycles. We use reasonable administrative, technical, and physical safeguards appropriate to the information we handle.</p>
+
+  <h2 id="privacy-rights-and-requests">6. Privacy rights and requests</h2>
+  <p>Depending on where you live and which laws apply, you may have the right to confirm whether we process your personal information and to access, correct, delete, or receive a portable copy of it. Applicable laws may also give you the right to opt out of certain sales, targeted advertising, or profiling used in decisions with legal or similarly significant effects. We respect applicable rights without unlawful discrimination.</p>
+  <p>To submit a request, email <a href="mailto:contact@blackberry-py.dev">contact@blackberry-py.dev</a> with “Privacy Request” in the subject line, or write to the mailing address below. Tell us which right you want to exercise. We may ask for information reasonably necessary to verify your identity and, when applicable, your authority to act for someone else. You can send a request without creating an account. We will respond within the time required by applicable law.</p>
+  <p>If we decline a request and applicable law gives you a right to appeal, email the same address with “Privacy Appeal” in the subject line or write to the mailing address below. Include the original request and why you believe we should reconsider. We will communicate the outcome within the time required by law. Kentucky consumers whose appeals are denied may submit a complaint through the <a href="https://www.ag.ky.gov/about/Office-Divisions/ODP/Pages/default.aspx" target="_blank" rel="noopener noreferrer">Kentucky Attorney General’s Office of Data Privacy</a>.</p>
+
+  <h2 id="childrens-privacy">7. Children’s privacy</h2>
+  <p>Our website and services covered by this policy are intended for a general adult audience. We do not knowingly collect personal information from children under 13. If you believe a child provided personal information to us, contact us so we can review the situation and take appropriate action.</p>
+
+  <h2 id="changes-and-contact">8. Changes and contact</h2>
+  <p>We will post updates to this policy with a revised effective date and provide any additional notice required by law. For questions about this policy or our practices, contact us at <a href="mailto:contact@blackberry-py.dev">contact@blackberry-py.dev</a> or write to us at the address below.</p>
+  <address>Blackberry-Py Development LLC<br />271 W. Short St., Ste. 410 #3270<br />Lexington, Kentucky 40507, United States</address>
+</LegalPage>
