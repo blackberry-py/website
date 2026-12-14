@@ -5,6 +5,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Preloader from '../components/Preloader.astro';
+import Analytics from '../components/Analytics.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -40,6 +41,7 @@ const ogImage = new URL('/images/og.jpg', Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Tell CSS that JS is running, before first paint, so progressive-enhancement styles don't flash. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <Analytics />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
