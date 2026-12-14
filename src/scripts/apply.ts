@@ -5,6 +5,7 @@
 // (FormGrid / SendGrid handler) receives the same keys documented there.
 
 import { toPayload } from './payload';
+import { trackLead } from './track';
 
 const STORAGE_KEY = 'bp-apply-v1';
 const LAST_STEP = 7;
@@ -265,6 +266,7 @@ if (form && flow && intro) {
         sessionStorage.setItem('bp-apply-received', JSON.stringify({ name: data.get('contact_name'), pref: data.get('contact_pref') }));
         localStorage.removeItem(STORAGE_KEY);
       } catch { /* ignore */ }
+      await trackLead('application'); // resolves within 1s even if analytics is blocked
       window.location.href = '/apply/received';
     } catch {
       showStatus('We couldn’t send your application. Your answers are still saved here — try again in a moment, or email contact@blackberry-py.dev.', 'error');

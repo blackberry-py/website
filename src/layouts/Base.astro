@@ -41,9 +41,10 @@ const ogImage = new URL('/images/og.jpg', Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Tell CSS that JS is running, before first paint, so progressive-enhancement styles don't flash. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
-    <Analytics />
+    <Analytics part="head" />
   </head>
   <body>
+    <Analytics part="body" />
     <a class="skip-link" href="#main">Skip to content</a>
     {preloader && <Preloader />}
     <Nav />

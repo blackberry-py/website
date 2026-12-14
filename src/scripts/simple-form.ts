@@ -1,4 +1,5 @@
 import { toPayload } from './payload';
+import { trackLead } from './track';
 
 // Progressive enhancement for simple forms (contact, sponsorship).
 // Without JS the form POSTs normally to its `action`. With JS we validate,
@@ -45,6 +46,7 @@ export function enhanceForm(form: HTMLFormElement) {
       const res = await fetch(endpoint, { method: 'POST', body: toPayload(form), headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
+      if (form.dataset.leadSource) void trackLead(form.dataset.leadSource);
       setStatus('ok', form.dataset.success ?? 'Thanks — we’ll reply within 72 business hours.');
     } catch {
       setStatus('error', `Something went wrong sending this. Your answers are still here — try again, or email ${form.dataset.fallbackEmail ?? 'contact@blackberry-py.dev'}.`);

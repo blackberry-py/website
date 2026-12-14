@@ -23,7 +23,7 @@ const intents = ['Book a free discovery call', 'Ask a general question', 'Talk a
       </div>
     </div>
 
-    <form class="form-card contact-form" method="post" action={endpoint} data-enhance data-fallback-email={site.email} novalidate>
+    <form class="form-card contact-form" method="post" action={endpoint} data-enhance data-lead-source="contact" data-fallback-email={site.email} novalidate>
       <fieldset>
         <legend>What would you like to do? (required)</legend>
         <div class="options" style="--min: 100%">

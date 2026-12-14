@@ -71,7 +71,7 @@ const metrics = ['Organizations served', 'Pro bono hours', 'Total subsidized val
       <p>For businesses and funders who want to underwrite free and pay-what-you-can projects.</p>
       <p><strong style="color: var(--bp-green-text)">Sponsors never influence which tools we recommend.</strong></p>
     </div>
-    <form class="form-card" method="post" action={sponsorEndpoint} data-enhance data-fallback-email={site.email} data-success="Thanks — we’ll be in touch about sponsorship within 72 business hours." style="flex: 1 1 520px; max-width: 600px" novalidate>
+    <form class="form-card" method="post" action={sponsorEndpoint} data-enhance data-lead-source="sponsorship" data-fallback-email={site.email} data-success="Thanks — we’ll be in touch about sponsorship within 72 business hours." style="flex: 1 1 520px; max-width: 600px" novalidate>
       <div class="grid" style="--min: 200px; --gap: 16px">
         <label class="field">Organization (required)<input type="text" name="organization" autocomplete="organization" required /><span class="field__error" data-error-for="organization" hidden>Enter your organization’s name.</span></label>
         <label class="field">Contact email (required)<input type="email" name="email" autocomplete="email" required /><span class="field__error" data-error-for="email" hidden>Enter an email address like name@example.org.</span></label>

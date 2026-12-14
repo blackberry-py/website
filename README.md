@@ -33,7 +33,7 @@ The `Dockerfile` has two stages: Node builds the static site, then `nginxinc/ngi
 docker build -t blackberry-py-site \
   --build-arg PUBLIC_APPLY_ENDPOINT=https://… \
   --build-arg PUBLIC_CONTACT_ENDPOINT=https://… \
-  --build-arg PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX .
+  --build-arg PUBLIC_GTM_ID=GTM-K63G7BCF .
 docker run --rm -p 8080:8080 blackberry-py-site   # http://localhost:8080
 ```
 
@@ -97,7 +97,7 @@ All endpoints come from `.env` (see `.env.example`). They're `PUBLIC_` values th
 | Application `/apply` | `PUBLIC_APPLY_ENDPOINT` | `multipart/form-data` POST with `Accept: application/json`. On a 2xx response the visitor goes to `/apply/received`. |
 | Contact `/contact` | `PUBLIC_CONTACT_ENDPOINT` | |
 | Sponsorship `/fund#sponsor` | `PUBLIC_SPONSOR_ENDPOINT` | Falls back to the contact endpoint if empty. |
-| Analytics (every page) | `PUBLIC_GA_MEASUREMENT_ID` | GA4 `G-…` ID. Loads gtag.js in the `<head>` of every page; empty = no analytics. Disclosed in the Privacy Policy §4. |
+| Analytics (every page) | `PUBLIC_GTM_ID` | Google Tag Manager container (`GTM-K63G7BCF`, the Dockerfile default). GA4 (`G-JDZQZJY1NL`) is configured inside GTM, not in site code. Successful application, contact and sponsorship submissions push `generate_lead` with `lead_source` = `application` / `contact` / `sponsorship` (`src/scripts/track.ts`). `PUBLIC_GA_MEASUREMENT_ID` loads GA4 directly instead, only when no GTM ID is set. Disclosed in the Privacy Policy §4. |
 | Contributions `/fund#contribute` | `PUBLIC_FUND_CHECKOUT_URL` | Redirects to hosted checkout with `?amount=&frequency=` appended. **Check which query parameters your payment provider honors** and adjust `fund.astro`. The site never collects card details. |
 
 **Redirect URLs (no-JavaScript fallback).** With JS on, forms send in the background and get JSON back, so no redirect happens. Without JS the browser does a normal form post, and Formgrid redirects to the URL set on each form. Set these as full URLs on your domain:

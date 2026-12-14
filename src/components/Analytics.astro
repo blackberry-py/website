@@ -1,25 +1,65 @@
 ---
 /**
- * Google Analytics 4 (gtag.js). Renders nothing until PUBLIC_GA_MEASUREMENT_ID
- * is set at build time, so local builds and previews send no data.
+ * Analytics loader. Renders nothing unless an ID is set at build time, so
+ * local builds and previews send no data.
+ *
+ *   PUBLIC_GTM_ID             GTM-XXXXXXX   Preferred. GA4 is configured
+ *                                           inside the GTM container.
+ *   PUBLIC_GA_MEASUREMENT_ID  G-XXXXXXXXXX  Fallback: loads gtag.js
+ *                                           directly. Ignored when a GTM ID
+ *                                           is set, so page views aren't
+ *                                           counted twice.
+ *
+ * Place <Analytics part="head" /> high in <head> and
+ * <Analytics part="body" /> right after <body> (GTM's no-JS iframe).
  *
  * Every page is a full document load (native view transitions, no client
- * router), so GA4's automatic page_view on load covers every navigation —
- * no route-change listener needed.
+ * router), so page_view on load covers every navigation.
+ * src/scripts/track.ts sends custom events through whichever mode is active.
  */
-const raw = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '').trim();
-// Only accept the GA4 ID shape so a bad value can't inject into the page.
-const id = /^G-[A-Z0-9]{4,}$/.test(raw) ? raw : '';
-if (raw && !id) console.warn(`[analytics] Ignoring PUBLIC_GA_MEASUREMENT_ID "${raw}" — expected G-XXXXXXXXXX`);
+interface Props { part: 'head' | 'body' }
+const { part } = Astro.props;
+
+// Only accept the expected ID shapes so a bad value can't inject into the page.
+const rawGtm = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
+const rawGa = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '').trim();
+const gtm = /^GTM-[A-Z0-9]{4,}$/.test(rawGtm) ? rawGtm : '';
+const ga = !gtm && /^G-[A-Z0-9]{4,}$/.test(rawGa) ? rawGa : '';
+
+if (part === 'head') {
+  if (rawGtm && !gtm) console.warn(`[analytics] Ignoring PUBLIC_GTM_ID "${rawGtm}" — expected GTM-XXXXXXX`);
+  if (rawGa && !gtm && !ga) console.warn(`[analytics] Ignoring PUBLIC_GA_MEASUREMENT_ID "${rawGa}" — expected G-XXXXXXXXXX`);
+  if (gtm && rawGa) console.warn('[analytics] PUBLIC_GTM_ID is set, so PUBLIC_GA_MEASUREMENT_ID is ignored. Configure GA4 inside the GTM container.');
+}
 ---
-{id && (
+{part === 'head' && gtm && (
+  /* Google Tag Manager — Google's official container snippet. */
+  <script is:inline define:vars={{ gtm }}>
+    window.bpAnalytics = 'gtm';
+    (function (w, d, s, l, i) {
+      w[l] = w[l] || [];
+      w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+      j.async = true;
+      j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+      f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', gtm);
+  </script>
+)}
+
+{part === 'head' && ga && (
   <>
-    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`}></script>
-    <script is:inline define:vars={{ id }}>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga}`}></script>
+    <script is:inline define:vars={{ ga }}>
+      window.bpAnalytics = 'ga';
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
-      window.gtag('config', id);
+      window.gtag('config', ga);
     </script>
   </>
+)}
+
+{part === 'body' && gtm && (
+  <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtm}`} height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 )}
