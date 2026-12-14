@@ -1,3 +1,5 @@
+import { toPayload } from './payload';
+
 // Progressive enhancement for simple forms (contact, sponsorship).
 // Without JS the form POSTs normally to its `action`. With JS we validate,
 // send with fetch, and show an inline status instead of leaving the page.
@@ -40,7 +42,7 @@ export function enhanceForm(form: HTMLFormElement) {
     button?.setAttribute('disabled', '');
     setStatus('sending', 'Sending…');
     try {
-      const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const res = await fetch(endpoint, { method: 'POST', body: toPayload(form), headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
       setStatus('ok', form.dataset.success ?? 'Thanks — we’ll reply within 72 business hours.');

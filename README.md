@@ -99,11 +99,11 @@ All endpoints come from `.env` (see `.env.example`). They're `PUBLIC_` values th
 | Sponsorship `/fund#sponsor` | `PUBLIC_SPONSOR_ENDPOINT` | Falls back to the contact endpoint if empty. |
 | Contributions `/fund#contribute` | `PUBLIC_FUND_CHECKOUT_URL` | Redirects to hosted checkout with `?amount=&frequency=` appended. **Check which query parameters your payment provider honors** and adjust `fund.astro`. The site never collects card details. |
 
-Every form has a hidden honeypot field named `website`. Have the form service drop any submission where it's filled in.
+Every form has a hidden spam-trap field named `honeypot`, which is the name Formgrid checks. Formgrid silently drops any submission where it's filled in. Before sending, `src/scripts/payload.ts` joins checkbox groups into one comma-separated value and leaves out empty optional fields.
 
 ### Application fields
 
-Field names match the spec, §8. Checkbox groups send repeated keys (for example `services=backend-apis&services=not_sure`).
+Field names match the spec, §8. Checkbox groups arrive as one comma-separated value (for example `services=backend-apis, not_sure`). Empty optional fields aren't sent.
 
 - **Step 1:** `org_name`*, `org_url`, `org_type`*, `org_type_other`, `org_mission`*, `org_community`*, `org_location`*, `staff_count`*, `volunteer_count`
 - **Step 2:** `contact_name`*, `contact_role`*, `contact_email`*, `contact_phone`, `contact_pref`*, `contact_times[]`, `decision_maker`*, `decision_maker_role`
