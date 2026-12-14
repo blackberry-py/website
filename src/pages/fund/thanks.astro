@@ -1,0 +1,24 @@
+---
+// Success URL for Fund contributions: set this as the after-payment
+// redirect in your hosted checkout (e.g. a Stripe Payment Link).
+import Base from '../../layouts/Base.astro';
+import ThankYou from '../../components/ThankYou.astro';
+import { site } from '../../data/site';
+---
+<Base title="Thank you for contributing" noindex>
+  <ThankYou
+    eyebrow="Contribution received"
+    title="You just put a piece of the Py on someone else’s plate."
+    next={[
+      { n: '01', t: 'Your receipt', d: 'Your payment provider emails a receipt to the address you used at checkout.' },
+      { n: '02', t: 'Community hours', d: 'Your contribution funds free and pay-what-you-can work for grassroots groups and volunteer-led projects.' },
+      { n: '03', t: 'See the impact', d: 'We publish what the Fund has done (organizations served and pro bono hours) on the Fund page.' },
+    ]}
+  >
+    <p>Contributions go to {site.legalName}’s Community Technology Access Fund. Blackberry-Py is not a charity, and contributions are not tax-deductible.</p>
+    <Fragment slot="actions">
+      <a class="btn btn--secondary" href="/fund">Back to the Fund</a>
+      <a class="text-link" href="/">Back to home</a>
+    </Fragment>
+  </ThankYou>
+</Base>

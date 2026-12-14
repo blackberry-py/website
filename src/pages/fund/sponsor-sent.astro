@@ -1,0 +1,24 @@
+---
+// Redirect target for the sponsorship form when it's submitted without JavaScript
+// (set as the form's redirect URL in Formgrid).
+import Base from '../../layouts/Base.astro';
+import ThankYou from '../../components/ThankYou.astro';
+import { site } from '../../data/site';
+---
+<Base title="Sponsorship inquiry sent" noindex>
+  <ThankYou
+    eyebrow="Sponsorship inquiry sent"
+    title="Thank you for backing community tech."
+    next={[
+      { n: '01', t: 'We follow up', d: `We’ll reach out within ${site.replyTime} to talk through your sponsorship.` },
+      { n: '02', t: 'We agree on details', d: 'Amount, timing and how you’d like to be recognized, if at all.' },
+      { n: '03', t: 'Hours go to work', d: 'Your sponsorship funds free and pay-what-you-can projects. Sponsors never influence which tools we recommend.' },
+    ]}
+  >
+    <p>Sponsorships go to {site.legalName}’s Community Technology Access Fund. Blackberry-Py is not a charity, and sponsorships are not tax-deductible.</p>
+    <Fragment slot="actions">
+      <a class="btn btn--secondary" href="/fund">Back to the Fund</a>
+      <a class="text-link" href="/">Back to home</a>
+    </Fragment>
+  </ThankYou>
+</Base>

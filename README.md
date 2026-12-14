@@ -99,6 +99,16 @@ All endpoints come from `.env` (see `.env.example`). They're `PUBLIC_` values th
 | Sponsorship `/fund#sponsor` | `PUBLIC_SPONSOR_ENDPOINT` | Falls back to the contact endpoint if empty. |
 | Contributions `/fund#contribute` | `PUBLIC_FUND_CHECKOUT_URL` | Redirects to hosted checkout with `?amount=&frequency=` appended. **Check which query parameters your payment provider honors** and adjust `fund.astro`. The site never collects card details. |
 
+**Redirect URLs (no-JavaScript fallback).** With JS on, forms send in the background and get JSON back, so no redirect happens. Without JS the browser does a normal form post, and Formgrid redirects to the URL set on each form. Set these as full URLs on your domain:
+
+| Form | Formgrid redirect URL |
+|---|---|
+| Apply | `https://<domain>/apply/received` |
+| Contact | `https://<domain>/contact/sent` |
+| Sponsor | `https://<domain>/fund/sponsor-sent` |
+
+Set your hosted checkout's after-payment success URL to `https://<domain>/fund/thanks`.
+
 Every form has a hidden spam-trap field named `honeypot`, which is the name Formgrid checks. Formgrid silently drops any submission where it's filled in. Before sending, `src/scripts/payload.ts` joins checkbox groups into one comma-separated value and leaves out empty optional fields.
 
 ### Application fields

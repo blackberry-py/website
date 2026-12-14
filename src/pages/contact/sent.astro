@@ -1,0 +1,24 @@
+---
+// Redirect target for the contact form when it's submitted without JavaScript
+// (set as the form's redirect URL in Formgrid).
+import Base from '../../layouts/Base.astro';
+import ThankYou from '../../components/ThankYou.astro';
+import { site } from '../../data/site';
+---
+<Base title="Message sent" noindex>
+  <ThankYou
+    eyebrow="Message sent"
+    title="Thanks — we’ve got your message."
+    next={[
+      { n: '01', t: 'We read it', d: 'Someone from our team reads every message.' },
+      { n: '02', t: 'We reply', d: `You’ll hear back within ${site.replyTime}.` },
+      { n: '03', t: 'We talk', d: 'If you asked for a discovery call, we’ll suggest a few times that work.' },
+    ]}
+  >
+    <p>We reply within {site.replyTime}. If it’s urgent, email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    <Fragment slot="actions">
+      <a class="btn btn--primary" href="/apply">Ready to get started? Apply</a>
+      <a class="text-link" href="/">Back to home</a>
+    </Fragment>
+  </ThankYou>
+</Base>

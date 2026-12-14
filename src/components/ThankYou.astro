@@ -1,0 +1,33 @@
+---
+import Eyebrow from './Eyebrow.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  next: { n: string; t: string; d: string }[];
+}
+const { eyebrow, title, next } = Astro.props;
+---
+<section class="container section split" style="--align: center">
+  <img src="/images/pip-laptop.webp" alt="Pip, a smiling purple python in glasses and a knit cap, working at a laptop." width="300" height="300" class="pip" />
+  <div class="grow stack" style="--gap: 20px">
+    <Eyebrow label={eyebrow} />
+    <h1>{title}</h1>
+    <div class="lede stack" style="--gap: 14px"><slot /></div>
+  </div>
+</section>
+
+<section class="container section section--flush-top stack" style="--gap: 24px">
+  <Eyebrow label="What happens next" />
+  <ol class="grid" style="--min: 240px; list-style: none; margin: 0; padding: 0">
+    {next.map((s) => (
+      <li class="card stack" style="--gap: 8px" data-reveal><span class="num">{s.n}</span><h2 class="next__t">{s.t}</h2><span class="muted">{s.d}</span></li>
+    ))}
+  </ol>
+  <div class="btn-row"><slot name="actions" /></div>
+</section>
+
+<style>
+  .pip { flex: 0 1 300px; width: 100%; max-width: 300px; }
+  .next__t { font-size: 22px; }
+</style>
