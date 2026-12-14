@@ -46,7 +46,7 @@ Everything here is a `PUBLIC_` value. Astro writes it into the HTML at **build**
 | `PUBLIC_CONTACT_ENDPOINT` | Contact / discovery-call form POST URL | empty |
 | `PUBLIC_SPONSOR_ENDPOINT` | Fund sponsorship inquiry POST URL. Falls back to the contact endpoint. | empty |
 | `PUBLIC_FUND_CHECKOUT_URL` | Hosted checkout for fund contributions (e.g. a Stripe Payment Link) | empty |
-| `PUBLIC_GTM_ID` | Google Tag Manager container | `GTM-K63G7BCF` |
+| `PUBLIC_GTM_ID` | Google Tag Manager container | `GTM-WZ7CPLHX` |
 | `PUBLIC_GA_MEASUREMENT_ID` | Direct GA4 fallback. **Ignored when `PUBLIC_GTM_ID` is set.** | empty |
 
 Locally they come from `.env` (see `.env.example`). In Docker they're build args.
