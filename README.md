@@ -17,6 +17,7 @@ The marketing site and client application flow for **Blackberry-Py Development, 
 - [Analytics](#analytics)
 - [Legal pages](#legal-pages)
 - [Page transitions and motion](#page-transitions-and-motion)
+- [Preloader](#preloader)
 - [Third-party scripts](#third-party-scripts)
 - [Open items](#open-items)
 - [Before you ship](#before-you-ship)
@@ -105,7 +106,7 @@ The `/terms` and `/privacy` redirects are built as small HTML pages, so they wor
 
 | Route | File | Notes |
 |---|---|---|
-| `/` | `pages/index.astro` | Home. The only page that mounts the preloader slot. |
+| `/` | `pages/index.astro` | Home. The only page with the preloader intro. |
 | `/services` | `pages/services/index.astro` | Overview of all six services |
 | `/services/<slug>` | `pages/services/[slug].astro` | One template builds all six pages from `data/services.ts` |
 | `/sliding-scale` | `pages/sliding-scale.astro` | Fee tiers and discount ranges (BBPY-FIN-003) |
@@ -247,6 +248,20 @@ Browsers without support just load the page normally. Every script runs on each 
 
 Sections fade up once as they scroll into view (`[data-reveal]` + `src/scripts/reveal.ts`). That only happens after `<html class="js">` is set, so content is never hidden when JS is off. All motion is turned off under `prefers-reduced-motion`.
 
+## Preloader
+
+The home page plays a 2.5-second intro once per browser session (`src/components/Preloader.astro`): a Kling 4.0 clip of the python coiling through a growing blackberry bramble, full-screen, with a **Skip intro** button. It's removed after 2.5 seconds no matter what, so it never holds the page longer than that. Visitors with reduced motion turned on see the still poster frame for 0.6 seconds instead.
+
+Files in `public/preloader/`: `preloader.webm` (VP9, about 440 KB), `preloader.mp4` (H.264 fallback, about 530 KB) and `preloader-poster.jpg`. To swap in a new clip, cut it to 2.5 seconds with no audio:
+
+```sh
+ffmpeg -ss <start> -t 2.5 -i clip.mp4 -an -c:v libvpx-vp9 -crf 38 -b:v 0 -row-mt 1 public/preloader/preloader.webm
+ffmpeg -ss <start> -t 2.5 -i clip.mp4 -an -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart public/preloader/preloader.mp4
+ffmpeg -ss <start> -i clip.mp4 -frames:v 1 -q:v 4 public/preloader/preloader-poster.jpg
+```
+
+To turn the intro off, set `ENABLED = false` in the component.
+
 ## Third-party scripts
 
 Only two outside scripts load, both from `src/layouts/Base.astro`:
@@ -262,7 +277,6 @@ There's no Content-Security-Policy header yet. If you add one in `nginx.conf`, a
 
 | Item | Where | What to do |
 |---|---|---|
-| **Preloader** | `src/components/Preloader.astro` (home only) | Add `preloader.webm`, `preloader.mp4` and `preloader-poster.png` to `public/preloader/`, then set `ENABLED = true`. First-visit-only, a 2.5s cap, the Skip button and reduced-motion handling are already wired. |
 | **LaShawn's headshot** | `about.astro`, `index.astro` (`.person__photo`) | Terry's is in (`team-terry-brooks-headshot.webp`, a 360px head-and-shoulders crop of `team-terry-brooks.webp`). Add a square photo of LaShawn to `public/images/` and swap the `LH` div for an `<img class="person__photo">` like Terry's. |
 | **Reversed logo** | Nav, footer | A light-lettering logo for dark backgrounds, from the brand SVG masters. Until then the nav uses the emblem and the footer uses the Dark Background lockup. |
 | **Form endpoints** | `.env` / build args | Add the three Formgrid URLs and the checkout URL. |

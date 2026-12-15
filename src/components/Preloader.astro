@@ -10,19 +10,24 @@
  *   - decorative layer is aria-hidden; a visually hidden status speaks instead
  *   - prefers-reduced-motion: show the poster frame briefly, no motion
  *
- * To turn it on: add preloader.webm (VP9 + alpha), preloader.mp4 (HEVC + alpha)
- * and preloader-poster.png to /public/preloader/, then set ENABLED below to true.
+ * Assets in /public/preloader/ (Kling 4.0 snake-and-bramble clip, cut to 2.5 s,
+ * no audio, 1280x720, ends on its own fade to near-black):
+ *   preloader.webm       VP9, tried first (smaller)
+ *   preloader.mp4        H.264 fallback (Safari and older browsers)
+ *   preloader-poster.jpg first frame, shown until the video can play
+ * The video fills the screen (object-fit: cover), so phones see the centre
+ * of the frame. Set ENABLED to false to switch the intro off.
  */
-const ENABLED = false;
+const ENABLED = true;
 interface Props { enabled?: boolean }
 const { enabled = ENABLED } = Astro.props;
 ---
 {enabled && (
   <div id="bp-preloader" class="preloader" hidden>
     <div aria-hidden="true" class="preloader__media">
-      <video muted playsinline autoplay preload="auto" poster="/preloader/preloader-poster.png">
-        <source src="/preloader/preloader.mp4" type='video/mp4; codecs="hvc1"' />
+      <video muted playsinline autoplay preload="auto" poster="/preloader/preloader-poster.jpg">
         <source src="/preloader/preloader.webm" type="video/webm" />
+        <source src="/preloader/preloader.mp4" type="video/mp4" />
       </video>
     </div>
     <p class="sr-only" role="status">Loading Blackberry Py</p>
@@ -37,6 +42,8 @@ const { enabled = ENABLED } = Astro.props;
       if (!el) return;
       try { if (sessionStorage.getItem('bp-intro-seen')) { el.remove(); return; } sessionStorage.setItem('bp-intro-seen', '1'); } catch (e) {}
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Reduced motion: hold the still poster frame instead of playing the clip.
+      if (reduce) { var v = el.querySelector('video'); if (v) { v.removeAttribute('autoplay'); v.pause(); } }
       el.hidden = false;
       var done = function () { el.classList.add('is-done'); setTimeout(function () { el.remove(); }, 400); };
       el.querySelector('.preloader__skip').addEventListener('click', done);
@@ -49,6 +56,8 @@ const { enabled = ENABLED } = Astro.props;
   .preloader { position: fixed; inset: 0; z-index: 90; background: var(--bp-bg-deep); display: grid; place-items: center; transition: opacity .4s ease; }
   .preloader[hidden] { display: none; }
   .preloader.is-done { opacity: 0; pointer-events: none; }
-  .preloader__media video { width: min(70vmin, 520px); height: auto; }
-  .preloader__skip { position: absolute; right: 24px; bottom: 24px; }
+  .preloader__media { position: absolute; inset: 0; }
+  .preloader__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Bottom centre: the clip carries a watermark bottom-right and Pip chat lives there too. */
+  .preloader__skip { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); }
 </style>
