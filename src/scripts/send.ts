@@ -11,8 +11,8 @@ import { toPayload } from './payload';
 // Formgrid expects { formData: {...fields}, honeypot }. Its spam check reads
 // the honeypot from inside formData, so it goes there too when a bot fills it
 // (left out when empty, so real submissions don't show an empty field).
-// JSON needs a CORS preflight: the Formgrid route must allow this site's
-// origin (see README, "Formgrid (self-hosted) setup").
+// JSON needs a CORS preflight: Apache in front of Formgrid must allow this
+// site's origin (see README, "Formgrid (self-hosted) setup").
 // Without JS, the browser still posts the form normally and follows
 // Formgrid's redirect to the thank-you page.
 
@@ -41,8 +41,8 @@ export async function sendForm(endpoint: string, form: HTMLFormElement): Promise
     // failure, or the browser blocking the reply under CORS.
     console.error(
       `[forms] ${name}: no readable reply from ${endpoint}. ` +
-        `Most likely CORS: ${location.origin} isn't in the Traefik CORS origin list for the Formgrid ` +
-        `/api/f/ route (Formgrid's own "Allowed Domains" field doesn't do anything when self-hosted). ` +
+        `Most likely CORS: ${location.origin} isn't in the SetEnvIf Origin pattern in Formgrid's Apache ` +
+        `vhost (Formgrid's own "Allowed Domains" field doesn't do anything when self-hosted). ` +
         `Also check that only one Access-Control-Allow-Origin header comes back. ` +
         `The Network tab shows the preflight (OPTIONS) and the POST.`,
       err,

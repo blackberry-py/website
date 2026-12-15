@@ -168,27 +168,37 @@ All three forms work with or without JavaScript:
 
 **How the site talks to Formgrid.** With JS on, forms send **JSON** (`{ "formData": { ...fields }, "honeypot": "" }`), and Formgrid replies `201` with JSON. Form-encoded posts don't work for this: self-hosted Formgrid answers every one with a redirect and ignores `Accept: application/json`, so the page can't read the result. Without JS, the browser posts the form normally and Formgrid's redirect takes the visitor to the thank-you page.
 
-**CORS is handled in Traefik, not Formgrid.** As of Formgrid commit `03df609`, the dashboard's **Allowed Domains (CORS)** field isn't connected to anything (it never saves), and the API's CORS list is hard-coded to localhost dev ports. Without the setup below, the browser blocks Formgrid's reply even though the submission is saved, and the form shows an error.
+**CORS is handled in Apache, not Formgrid.** Formgrid (`formgrid-api.brooksjr.com`) sits behind Apache. As of Formgrid commit `03df609`, the dashboard's **Allowed Domains (CORS)** field isn't connected to anything (it never saves), and the API's CORS list is hard-coded to localhost dev ports. Without the setup below, the browser blocks Formgrid's reply even though the submission is saved, and the form shows an error.
 
-Add a router just for the public submit path, with a CORS middleware, to the Formgrid API container. Match the entrypoint, cert resolver and **service name** to your existing Formgrid router:
+Add this inside the `<VirtualHost *:443>` for `formgrid-api.brooksjr.com`:
 
-```yaml
-labels:
-  # Public form submissions from the website (CORS)
-  - traefik.http.routers.formgrid-submit.rule=Host(`formgrid-api.brooksjr.com`) && PathPrefix(`/api/f/`)
-  - traefik.http.routers.formgrid-submit.entrypoints=websecure
-  - traefik.http.routers.formgrid-submit.tls.certresolver=letsencrypt
-  - traefik.http.routers.formgrid-submit.priority=100
-  - traefik.http.routers.formgrid-submit.service=formgrid-api
-  - traefik.http.routers.formgrid-submit.middlewares=formgrid-submit-cors
-  - traefik.http.middlewares.formgrid-submit-cors.headers.accesscontrolalloworiginlist=https://blackberry-py.dev,https://www.blackberry-py.dev
-  - traefik.http.middlewares.formgrid-submit-cors.headers.accesscontrolallowmethods=POST,OPTIONS
-  - traefik.http.middlewares.formgrid-submit-cors.headers.accesscontrolallowheaders=Content-Type,Accept
-  - traefik.http.middlewares.formgrid-submit-cors.headers.accesscontrolmaxage=600
-  - traefik.http.middlewares.formgrid-submit-cors.headers.addvaryheader=true
+```apache
+# Website CORS for Formgrid's public submit endpoint.
+# Formgrid's own origin list is hard-coded to localhost, so Apache adds the header.
+SetEnvIf Origin "^(https://(www\.)?blackberry-py\.dev)$" FG_CORS_ORIGIN=$1
+<LocationMatch "^/api/f/">
+    Header always set Access-Control-Allow-Origin "%{FG_CORS_ORIGIN}e" env=FG_CORS_ORIGIN
+    Header always merge Vary Origin
+</LocationMatch>
 ```
 
-Traefik answers the CORS preflight (`OPTIONS`) itself and adds `Access-Control-Allow-Origin` to the reply for listed origins. Formgrid's own CORS list doesn't include these origins, so the header is only sent once. Scoping the router to `/api/f/` leaves the dashboard's API calls untouched. To test from a dev tunnel or `npm run dev`, temporarily add that exact origin (for example `http://localhost:4321`) to the list.
+```sh
+sudo a2enmod headers
+sudo apachectl configtest && sudo systemctl reload apache2
+```
+
+- `SetEnvIf` saves the request's `Origin` only when it's one of the listed sites. `Header always set` then returns that exact origin on `/api/f/` replies, including error replies, so the `[forms]` log can show Formgrid's message.
+- Express already answers the CORS preflight (`204`, allowing `POST` and `Content-Type`), so only the origin header is missing. Formgrid never sends it for these origins, so it isn't duplicated.
+- **Testing from a dev tunnel or `npm run dev`:** add that exact origin to the pattern, e.g. `^(https://(www\.)?blackberry-py\.dev|https://bvjs2ct3-4321\.use2\.devtunnels\.ms|http://localhost:4321)$`, reload Apache, and remove it afterwards.
+
+Check it with a preflight. The reply must include `Access-Control-Allow-Origin` with your origin:
+
+```sh
+curl -si -X OPTIONS https://formgrid-api.brooksjr.com/api/f/<form-slug> \
+  -H "Origin: https://blackberry-py.dev" \
+  -H "Access-Control-Request-Method: POST" \
+  -H "Access-Control-Request-Headers: content-type"
+```
 
 For each of the three forms in the Formgrid dashboard:
 
@@ -196,7 +206,7 @@ For each of the three forms in the Formgrid dashboard:
 - Leave spam protection and **Honeypot** on. The hidden trap field is named `honeypot`. The site leaves it out of `formData` when it's empty, so real submissions don't show a blank field, and includes it when a bot fills it in, so Formgrid's check rejects the bot.
 - For the application, make the notification subject start with **[Safeguards review]** when `requires_additional_safeguards` is `true` (see below).
 
-Formgrid rate-limits by IP. Behind Traefik, make sure it reads the visitor's IP from `X-Forwarded-For` (Express `trust proxy`) and not Traefik's own address, or every visitor shares one limit.
+Formgrid rate-limits by IP. Behind Apache, make sure it reads the visitor's IP from `X-Forwarded-For` (Express `trust proxy`) and not Apache's own address, or every visitor shares one limit.
 
 ### When a form says it failed
 
@@ -204,8 +214,8 @@ All three forms send through `src/scripts/send.ts`. When a send fails, it logs t
 
 | Console says | Meaning | Fix |
 |---|---|---|
-| `no readable reply from …` and the submission **is** in Formgrid | CORS: Formgrid saved it, but the browser hid the reply from the page | Add the exact origin from the message (scheme, host and port) to the Traefik `accesscontrolalloworiginlist` above. Make sure only one `Access-Control-Allow-Origin` header comes back. |
-| `no readable reply from …` and nothing in Formgrid | Usually the CORS preflight was refused (JSON needs one), or the endpoint is unreachable | Check the Traefik router above matches the endpoint's host and `/api/f/` path, then the `PUBLIC_*_ENDPOINT` value |
+| `no readable reply from …` and the submission **is** in Formgrid | CORS: Formgrid saved it, but the browser hid the reply from the page | Add the exact origin from the message (scheme, host and port) to the Apache `SetEnvIf Origin` pattern above. Make sure only one `Access-Control-Allow-Origin` header comes back. |
+| `no readable reply from …` and nothing in Formgrid | Usually the CORS preflight was refused (JSON needs one), or the endpoint is unreachable | Run the `curl` preflight above, then check the `PUBLIC_*_ENDPOINT` value |
 | `replied 4xx/5xx …` | Formgrid rejected or failed it; its reply is logged | Act on Formgrid's message |
 | `redirected to … instead of replying with JSON` (warning) | Formgrid treated the post as a form, not JSON | Check the endpoint URL and that nothing in between rewrites the request |
 
