@@ -153,7 +153,7 @@ To change a service, tier, step, the address or the reply time, edit `src/data/*
 
 All three forms work with or without JavaScript:
 
-- **With JS (almost everyone):** the form validates on the page and sends with `fetch` and `Accept: application/json`. The application then moves to `/apply/received`. Contact and sponsorship show a success message in place.
+- **With JS (almost everyone):** the form validates on the page and sends JSON with `fetch` (see the Formgrid setup below). The application then moves to `/apply/received`. Contact and sponsorship show a success message in place.
 - **Without JS:** the browser does a normal form post, and Formgrid redirects to the URL set on that form (below).
 
 | Form | Env var | Formgrid redirect URL |
@@ -166,14 +166,37 @@ All three forms work with or without JavaScript:
 
 ### Formgrid (self-hosted) setup
 
-For each of the three forms:
+**How the site talks to Formgrid.** With JS on, forms send **JSON** (`{ "formData": { ...fields }, "honeypot": "" }`), and Formgrid replies `201` with JSON. Form-encoded posts don't work for this: self-hosted Formgrid answers every one with a redirect and ignores `Accept: application/json`, so the page can't read the result. Without JS, the browser posts the form normally and Formgrid's redirect takes the visitor to the thank-you page.
 
-- Add `blackberry-py.dev` (and `www.` if you use it) to **Allowed Domains**, or the browser blocks the background send (CORS).
-- Set the **redirect URL** from the table above.
-- Leave spam protection on. Every form has a hidden trap field named `honeypot`, the name Formgrid checks, and anything that fills it in is dropped silently.
+**CORS is handled in Traefik, not Formgrid.** As of Formgrid commit `03df609`, the dashboard's **Allowed Domains (CORS)** field isn't connected to anything (it never saves), and the API's CORS list is hard-coded to localhost dev ports. Without the setup below, the browser blocks Formgrid's reply even though the submission is saved, and the form shows an error.
+
+Add a router just for the public submit path, with a CORS middleware, to the Formgrid API container. Match the entrypoint, cert resolver and **service name** to your existing Formgrid router:
+
+```yaml
+labels:
+  # Public form submissions from the website (CORS)
+  - traefik.http.routers.formgrid-submit.rule=Host(`formgrid-api.brooksjr.com`) && PathPrefix(`/api/f/`)
+  - traefik.http.routers.formgrid-submit.entrypoints=websecure
+  - traefik.http.routers.formgrid-submit.tls.certresolver=letsencrypt
+  - traefik.http.routers.formgrid-submit.priority=100
+  - traefik.http.routers.formgrid-submit.service=formgrid-api
+  - traefik.http.routers.formgrid-submit.middlewares=formgrid-submit-cors
+  - traefik.http.middlewares.formgrid-submit-cors.headers.accesscontrolalloworiginlist=https://blackberry-py.dev,https://www.blackberry-py.dev
+  - traefik.http.middlewares.formgrid-submit-cors.headers.accesscontrolallowmethods=POST,OPTIONS
+  - traefik.http.middlewares.formgrid-submit-cors.headers.accesscontrolallowheaders=Content-Type,Accept
+  - traefik.http.middlewares.formgrid-submit-cors.headers.accesscontrolmaxage=600
+  - traefik.http.middlewares.formgrid-submit-cors.headers.addvaryheader=true
+```
+
+Traefik answers the CORS preflight (`OPTIONS`) itself and adds `Access-Control-Allow-Origin` to the reply for listed origins. Formgrid's own CORS list doesn't include these origins, so the header is only sent once. Scoping the router to `/api/f/` leaves the dashboard's API calls untouched. To test from a dev tunnel or `npm run dev`, temporarily add that exact origin (for example `http://localhost:4321`) to the list.
+
+For each of the three forms in the Formgrid dashboard:
+
+- Set the **redirect URL** from the table above (used by the no-JS fallback).
+- Leave spam protection and **Honeypot** on. The hidden trap field is named `honeypot`. The site leaves it out of `formData` when it's empty, so real submissions don't show a blank field, and includes it when a bot fills it in, so Formgrid's check rejects the bot.
 - For the application, make the notification subject start with **[Safeguards review]** when `requires_additional_safeguards` is `true` (see below).
 
-Formgrid rate-limits by IP. Behind Traefik, make sure it reads the visitor's IP from `X-Forwarded-For` and not Traefik's own address, or every visitor shares one limit.
+Formgrid rate-limits by IP. Behind Traefik, make sure it reads the visitor's IP from `X-Forwarded-For` (Express `trust proxy`) and not Traefik's own address, or every visitor shares one limit.
 
 ### When a form says it failed
 
@@ -181,12 +204,12 @@ All three forms send through `src/scripts/send.ts`. When a send fails, it logs t
 
 | Console says | Meaning | Fix |
 |---|---|---|
-| `no readable reply from …` and the submission **is** in Formgrid | CORS: Formgrid saved it, but the browser hid the reply from the page | Add the exact origin from the message (scheme, host and port) to the form's **Allowed Domains**. Make sure only one `Access-Control-Allow-Origin` header is sent (not both Formgrid's and a Traefik headers rule). |
-| `no readable reply from …` and nothing in Formgrid | Endpoint unreachable: wrong URL, DNS, TLS or Formgrid down | Check the `PUBLIC_*_ENDPOINT` value and that Formgrid is up behind Traefik |
+| `no readable reply from …` and the submission **is** in Formgrid | CORS: Formgrid saved it, but the browser hid the reply from the page | Add the exact origin from the message (scheme, host and port) to the Traefik `accesscontrolalloworiginlist` above. Make sure only one `Access-Control-Allow-Origin` header comes back. |
+| `no readable reply from …` and nothing in Formgrid | Usually the CORS preflight was refused (JSON needs one), or the endpoint is unreachable | Check the Traefik router above matches the endpoint's host and `/api/f/` path, then the `PUBLIC_*_ENDPOINT` value |
 | `replied 4xx/5xx …` | Formgrid rejected or failed it; its reply is logged | Act on Formgrid's message |
-| `redirected to … instead of replying with JSON` (warning) | Formgrid ignored `Accept: application/json` | Check the endpoint and Formgrid version |
+| `redirected to … instead of replying with JSON` (warning) | Formgrid treated the post as a form, not JSON | Check the endpoint URL and that nothing in between rewrites the request |
 
-Before sending, `src/scripts/payload.ts` joins checkbox groups into one comma-separated value, leaves out empty optional fields, and always includes `honeypot`.
+Before sending, `src/scripts/payload.ts` joins checkbox groups into one comma-separated value and leaves out empty optional fields. `src/scripts/send.ts` then wraps the fields in Formgrid's JSON shape.
 
 ### Application fields
 
