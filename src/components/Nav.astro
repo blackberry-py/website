@@ -16,7 +16,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     </button>
     <ul id="nav-links" class="nav__links">
       {nav.map((item) => (
-        <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}{isActive(item.href) && <span class="nav__indicator" aria-hidden="true"></span>}</a></li>
       ))}
       <li><a class="btn btn--gold" href="/apply">Apply</a></li>
     </ul>
@@ -25,7 +25,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
 <style>
   .site-header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bp-bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--bp-rule); }
-  .stripe { display: flex; height: 6px; }
+  .stripe { display: flex; height: 6px; view-transition-name: site-stripe; }
   .stripe span { flex: 1; }
   .stripe span:nth-child(1) { background: var(--bp-red); }
   .stripe span:nth-child(2) { background: var(--bp-ink); }
@@ -34,9 +34,10 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
   .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; flex-wrap: wrap; }
   .nav__home img { width: 64px; }
   .nav__links { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 4px 32px; flex-wrap: wrap; }
-  .nav__links a:not(.btn) { color: var(--bp-text); font-weight: 700; text-decoration: none; padding: 10px 0; display: inline-block; border-bottom: 2px solid transparent; }
+  .nav__links a:not(.btn) { position: relative; color: var(--bp-text); font-weight: 700; text-decoration: none; padding: 10px 0; display: inline-block; }
   .nav__links a:not(.btn):hover { color: var(--bp-gold); }
-  .nav__links a[aria-current='page'] { border-bottom-color: var(--bp-gold); }
+  /* A real element (not a border) so it can glide between links during page transitions. */
+  .nav__indicator { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--bp-gold); view-transition-name: nav-indicator; }
   .nav__toggle { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: transparent; color: var(--bp-text); border: 1.5px solid var(--bp-rule); border-radius: var(--bp-radius); font: 700 15px var(--bp-body); cursor: pointer; }
 
   /* The collapsed menu only applies once JS is running, so links stay reachable without it. */
@@ -46,6 +47,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     :global(.js) .nav__links.is-open { display: flex; }
     :global(.js) .nav__links li { border-top: 1px solid var(--bp-rule); }
     :global(.js) .nav__links a:not(.btn) { padding: 14px 0; width: 100%; }
+    :global(.js) .nav__indicator { right: auto; width: 32px; }
     :global(.js) .nav__links .btn { width: 100%; margin-top: 12px; }
   }
 </style>

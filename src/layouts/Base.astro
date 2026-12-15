@@ -41,6 +41,50 @@ const ogImage = new URL('/images/og.jpg', Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Tell CSS that JS is running, before first paint, so progressive-enhancement styles don't flash. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <!-- Hold the first paint of a new page until <main> is parsed, so the page
+         transition snapshots real content instead of a half-built page. -->
+    <link rel="expect" href="#bp-main-end" blocking="render" />
+    <script is:inline>
+      // Page-transition choreography (CSS lives in global.css). Runs only in
+      // browsers with cross-document View Transitions; elsewhere pages just load.
+      (function () {
+        var NAME = 'bp-mark';
+        function isBack(a) {
+          return !!(a && a.navigationType === 'traverse' && a.entry && a.from && a.entry.index < a.from.index);
+        }
+        // Name the first tricolor eyebrow rule that's on screen below the header,
+        // so it glides from its spot on the old page to its spot on the new one.
+        function tagMark() {
+          document.querySelectorAll('.eyebrow__rule').forEach(function (el) { el.style.viewTransitionName = ''; });
+          var rules = document.querySelectorAll('main .eyebrow__rule');
+          for (var i = 0; i < rules.length; i++) {
+            var r = rules[i].getBoundingClientRect();
+            if (r.width && r.top > 90 && r.bottom < innerHeight) { rules[i].style.viewTransitionName = NAME; return rules[i]; }
+          }
+        }
+        window.addEventListener('pageswap', function (e) {
+          if (!e.viewTransition) return;
+          if (isBack(e.activation)) e.viewTransition.types.add('back');
+          tagMark();
+        });
+        window.addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          if (window.navigation && isBack(navigation.activation)) e.viewTransition.types.add('back');
+          // Content already on screen arrives with the page transition, not a
+          // second scroll-reveal animation after it.
+          var shown = [];
+          document.querySelectorAll('[data-reveal]:not(.is-in)').forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.top < innerHeight && r.bottom > 0) { el.style.transition = 'none'; el.classList.add('is-in'); shown.push(el); }
+          });
+          var mark = tagMark();
+          e.viewTransition.finished.finally(function () {
+            shown.forEach(function (el) { el.style.transition = ''; });
+            if (mark) mark.style.viewTransitionName = '';
+          });
+        });
+      })();
+    </script>
     <Analytics part="head" />
   </head>
   <body>
@@ -51,6 +95,7 @@ const ogImage = new URL('/images/og.jpg', Astro.site);
     <main id="main">
       <slot />
     </main>
+    <div id="bp-main-end" hidden></div>
     <Footer />
 
     <!-- Pip chat (Spaceship Thunderbolt agent). Its launcher sits bottom-right,

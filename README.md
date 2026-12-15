@@ -238,15 +238,23 @@ The text was ported word for word from the December 5, 2026 versions. The Privac
 
 ## Page transitions and motion
 
-They're **native cross-document View Transitions**, so there's no client-side router. In `global.css`:
+Pages use **native cross-document View Transitions**: no client-side router, no framework. `@view-transition { navigation: auto; }` in `global.css` asks the browser to animate between same-origin page loads, and each part of the page moves on its own layer:
 
-- `@view-transition { navigation: auto; }` asks the browser to animate between same-origin page loads.
-- `::view-transition-old(root)` fades the old page out (220ms), and `::view-transition-new(root)` fades and lifts the new page in (620ms).
-- `.site-header { view-transition-name: site-header; }` gives the header its own layer, so it stays put while the content changes.
+| Layer (`view-transition-name`) | What it does |
+|---|---|
+| `root` (page content + footer) | Old page lifts and fades out fast (240ms); the new page rises 28px into place (700ms, long ease-out, 120ms behind) |
+| `site-header` | Holds perfectly still, so navigation feels anchored |
+| `site-stripe` | The red-black-green-gold ribbon dims and redraws left to right, like a progress bar |
+| `nav-indicator` | The gold underline glides from the old section's link to the new one (fades if a page has no nav link, like Home or Apply) |
+| `bp-mark` | The first tricolor eyebrow rule on screen travels to the new page's first eyebrow, carrying the brand mark across |
 
-Browsers without support just load the page normally. Every script runs on each load as usual, so no `astro:page-load` listeners are needed.
+**Back and forward** add the `back` transition type: content enters from above, and the stripe redraws right to left.
 
-Sections fade up once as they scroll into view (`[data-reveal]` + `src/scripts/reveal.ts`). That only happens after `<html class="js">` is set, so content is never hidden when JS is off. All motion is turned off under `prefers-reduced-motion`.
+The choreography script is inline in `src/layouts/Base.astro`. `pageswap` and `pagereveal` tag the eyebrow mark, add the `back` type, and show any on-screen scroll-reveal content right away so it arrives with the page instead of animating twice. A render-blocking `<link rel="expect">` keeps the first paint of a new page until `<main>` is parsed, so the transition never snapshots a half-built page.
+
+Browsers without cross-document View Transitions just load the page normally. Every script runs on each load as usual, so no `astro:page-load` listeners are needed. Further down a page, sections fade up once as they scroll into view (`[data-reveal]` + `src/scripts/reveal.ts`), only after `<html class="js">` is set, so nothing is hidden when JS is off. Under `prefers-reduced-motion`, page changes are a 180ms crossfade with no movement, and scroll reveals are off.
+
+To tune timing, start with the `--vt-*` variables and the `bp-page-*` / `bp-stripe-*` keyframes in `global.css`.
 
 ## Preloader
 
