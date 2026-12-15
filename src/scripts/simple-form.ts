@@ -1,4 +1,4 @@
-import { toPayload } from './payload';
+import { sendForm } from './send';
 import { trackLead } from './track';
 
 // Progressive enhancement for simple forms (contact, sponsorship).
@@ -43,8 +43,7 @@ export function enhanceForm(form: HTMLFormElement) {
     button?.setAttribute('disabled', '');
     setStatus('sending', 'Sending…');
     try {
-      const res = await fetch(endpoint, { method: 'POST', body: toPayload(form), headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(String(res.status));
+      await sendForm(endpoint, form); // logs the reason to the console if it fails
       form.reset();
       if (form.dataset.leadSource) void trackLead(form.dataset.leadSource);
       setStatus('ok', form.dataset.success ?? 'Thanks — we’ll reply within 72 business hours.');

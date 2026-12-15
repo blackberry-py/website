@@ -4,7 +4,7 @@
 // Field names match BLACKBERRY-PY-SITE-SPEC.md §8 so the submission service
 // (FormGrid / SendGrid handler) receives the same keys documented there.
 
-import { toPayload } from './payload';
+import { sendForm } from './send';
 import { trackLead } from './track';
 
 const STORAGE_KEY = 'bp-apply-v1';
@@ -259,8 +259,7 @@ if (form && flow && intro) {
     submit.disabled = true;
     submit.textContent = 'Sending…';
     try {
-      const res = await fetch(endpoint, { method: 'POST', body: toPayload(form), headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(String(res.status));
+      await sendForm(endpoint, form); // logs the reason to the console if it fails
       const data = new FormData(form);
       try {
         sessionStorage.setItem('bp-apply-received', JSON.stringify({ name: data.get('contact_name'), pref: data.get('contact_pref') }));

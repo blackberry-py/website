@@ -138,6 +138,7 @@ src/
   scripts/       apply.ts      application steps, validation, autosave, submit
                  simple-form.ts contact and sponsor forms
                  payload.ts     shapes form data before sending
+                 send.ts        posts to Formgrid, logs [forms] diagnostics
                  track.ts       analytics events (generate_lead)
                  reveal.ts      scroll-in animations
   styles/        global.css: design tokens, base, components, motion
@@ -173,6 +174,17 @@ For each of the three forms:
 - For the application, make the notification subject start with **[Safeguards review]** when `requires_additional_safeguards` is `true` (see below).
 
 Formgrid rate-limits by IP. Behind Traefik, make sure it reads the visitor's IP from `X-Forwarded-For` and not Traefik's own address, or every visitor shares one limit.
+
+### When a form says it failed
+
+All three forms send through `src/scripts/send.ts`. When a send fails, it logs the reason to the browser console under **`[forms]`**: the endpoint, the HTTP status and Formgrid's reply, never what the visitor typed. Open DevTools, submit, and read the Console:
+
+| Console says | Meaning | Fix |
+|---|---|---|
+| `no readable reply from …` and the submission **is** in Formgrid | CORS: Formgrid saved it, but the browser hid the reply from the page | Add the exact origin from the message (scheme, host and port) to the form's **Allowed Domains**. Make sure only one `Access-Control-Allow-Origin` header is sent (not both Formgrid's and a Traefik headers rule). |
+| `no readable reply from …` and nothing in Formgrid | Endpoint unreachable: wrong URL, DNS, TLS or Formgrid down | Check the `PUBLIC_*_ENDPOINT` value and that Formgrid is up behind Traefik |
+| `replied 4xx/5xx …` | Formgrid rejected or failed it; its reply is logged | Act on Formgrid's message |
+| `redirected to … instead of replying with JSON` (warning) | Formgrid ignored `Accept: application/json` | Check the endpoint and Formgrid version |
 
 Before sending, `src/scripts/payload.ts` joins checkbox groups into one comma-separated value, leaves out empty optional fields, and always includes `honeypot`.
 
